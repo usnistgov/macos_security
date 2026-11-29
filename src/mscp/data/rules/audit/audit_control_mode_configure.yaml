@@ -89,7 +89,7 @@ platforms:
         - name: nlmapgov_base
     enforcement_info:
       check:
-        shell: /bin/ls -l /etc/security/audit_control | /usr/bin/awk '!/-r--[r-]-----|current|total/{print $1}' | /usr/bin/wc -l | /usr/bin/xargs
+        shell: if [[ -e /etc/security/audit_control ]]; then /bin/ls -l /etc/security/audit_control | /usr/bin/awk '!/-r--[r-]-----|current|total/{print $1}' | /usr/bin/wc -l | /usr/bin/xargs; else echo 1; fi
         result:
           integer: 0
       fix:

@@ -89,7 +89,7 @@ platforms:
         - name: nlmapgov_base
     enforcement_info:
       check:
-        shell: /bin/ls -le /etc/security/audit_control | /usr/bin/awk '{print $1}' | /usr/bin/grep -c ":"
+        shell: if [[ -e /etc/security/audit_control ]]; then /bin/ls -le /etc/security/audit_control | /usr/bin/awk '{print $1}' | /usr/bin/grep -c ":"; else echo 1; fi
         result:
           integer: 0
       fix:
