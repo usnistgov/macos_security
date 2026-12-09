@@ -1,0 +1,27 @@
+id: os_live_recognition_disable
+title: Disable Live Recognition
+discussion: |
+  The accessibility feature Live Recognition _MUST_ be disabled.
+
+  Live Recognition describes the surroundings captured by the camera. The accessibility features have not been evaluated by BSI, and this restriction can only be set as a Declarative Device Management (DDM) declaration.
+references:
+  nist:
+    cce:
+      ios_27:
+        - CCE-97277-8
+  bsi:
+    indigo:
+      ios_27:
+        - ANNEX K (Section 2 - Declarative Device Management)
+platforms:
+  iOS:
+    '27.0':
+      benchmarks:
+        - name: indigo_base
+        - name: indigo_high
+    introduced: '27.0'
+ddm_info:
+  declarationtype: com.apple.configuration.accessibility.settings
+  ddm_key: Vision
+  ddm_value:
+    AllowLiveRecognition: false

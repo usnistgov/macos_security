@@ -52,6 +52,9 @@ references:
       - SC.L2-3.13.4
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.4 - iCloud restrictions)
+        - ANNEX K
       ios_26:
         - ANNEX D (Section 5.4 - iCloud restrictions)
         - ANNEX K
@@ -81,6 +84,10 @@ platforms:
         - name: cis_lvl1_enterprise
         - name: cis_lvl2_enterprise
         - name: ios_stig
+          severity: medium
+        - name: indigo_base
+          severity: medium
+        - name: indigo_high
           severity: medium
     '26.0':
       supervised: false

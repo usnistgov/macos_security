@@ -44,6 +44,8 @@ references:
       - CM.L2-3.4.9
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.9.5 - Unknown sources)
       ios_26:
         - ANNEX D - (Section 5.8.5)
       ios_18:
@@ -60,6 +62,10 @@ platforms:
       benchmarks:
         - name: ios_stig
           severity: medium
+        - name: indigo_base
+          severity: low
+        - name: indigo_high
+          severity: low
     '26.0':
       supervised: false
       benchmarks:
