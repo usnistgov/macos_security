@@ -1,0 +1,26 @@
+id: os_apple_intelligence_report_disable
+title: Disable Apple Intelligence Report
+discussion: |
+  The Apple Intelligence Report _MUST_ be disabled.
+
+  The Apple Intelligence Report records the requests the device sends to Private Cloud Compute (PCC), infrastructure that is not controlled by the organization. Apple Intelligence is not part of the evaluated scope of indigo, therefore each of its components _MUST_ be disabled individually.
+references:
+  nist: {}
+  bsi:
+    indigo:
+      ios_27:
+        - ANNEX K
+platforms:
+  iOS:
+    '27.0':
+      benchmarks:
+        - name: indigo_base
+        - name: indigo_high
+mobileconfig_info:
+  - PayloadType: com.apple.applicationaccess
+    PayloadContent:
+      - allowAppleIntelligenceReport: false
+ddm_info:
+  declarationtype: com.apple.configuration.intelligence.settings
+  ddm_key: AllowAppleIntelligenceReport
+  ddm_value: false
