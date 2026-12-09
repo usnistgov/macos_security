@@ -41,6 +41,8 @@ references:
       - AC.L2-3.1.14
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.10.3 - Manual VPN)
       ios_26:
         - ANNEX D (Section 5.10.3 - Manual VPN)
       ios_18:
@@ -69,6 +71,10 @@ platforms:
       benchmarks:
         - name: cis_lvl1_enterprise
         - name: cis_lvl2_enterprise
+        - name: indigo_base
+          severity: low
+        - name: indigo_high
+          severity: low
     '26.0':
       supervised: true
       benchmarks:

@@ -15,6 +15,9 @@ references:
         - CCE-93471-1
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.8 - App-Installation)
+        - ANNEX N
       ios_26:
         - ANNEX D (Section 5.8 - App-Installation)
         - ANNEX N
@@ -26,7 +29,10 @@ references:
         - ANNEX N
 platforms:
   iOS:
-    '27.0': {}
+    '27.0':
+      benchmarks:
+        - name: indigo_base
+        - name: indigo_high
     '26.0':
       supervised: true
       benchmarks:

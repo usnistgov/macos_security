@@ -37,6 +37,8 @@ references:
       - CM.L2-3.4.7
   bsi:
     indigo:
+      ios_27:
+        - ANNEX K
       ios_26:
         - ANNEX K
       ios_18:
@@ -63,6 +65,8 @@ platforms:
         - name: cis_lvl2_enterprise
         - name: ios_stig
           severity: medium
+        - name: indigo_base
+        - name: indigo_high
     '26.0':
       supervised: true
       benchmarks:

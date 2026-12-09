@@ -40,6 +40,8 @@ references:
       - CM.L2-3.4.8
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.8 - App-Installation)
       ios_26:
         - ANNEX D (Section 5.8 - App-Installation)
       ios_18:
@@ -48,7 +50,12 @@ references:
         - ANNEX D (Section 5.8 - App-Installation)
 platforms:
   iOS:
-    '27.0': {}
+    '27.0':
+      benchmarks:
+        - name: indigo_base
+          severity: medium
+        - name: indigo_high
+          severity: medium
     '26.0':
       supervised: true
       benchmarks:
