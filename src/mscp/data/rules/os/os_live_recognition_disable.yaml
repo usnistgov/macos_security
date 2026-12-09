@@ -5,7 +5,10 @@ discussion: |
 
   Live Recognition describes the surroundings captured by the camera. The accessibility features have not been evaluated by BSI, and this restriction can only be set as a Declarative Device Management (DDM) declaration.
 references:
-  nist: {}
+  nist:
+    cce:
+      ios_27:
+        - CCE-97277-8
   bsi:
     indigo:
       ios_27:
