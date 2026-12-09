@@ -18,7 +18,7 @@ references:
     indigo:
       ios_27:
         - ANNEX K (Section 2 - Declarative Device Management)
-        - ANNEX D (Section 6.3.1.2 - Delaying updates)
+        - ANNEX D (Section 6.3.1.2 - Update management)
 platforms:
   iOS:
     '27.0':

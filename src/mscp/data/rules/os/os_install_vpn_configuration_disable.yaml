@@ -42,7 +42,7 @@ references:
   bsi:
     indigo:
       ios_27:
-        - ANNEX D (Section 5.10.3 - Manual VPN)
+        - ANNEX D (Section 5.11.3 - Manual VPN)
       ios_26:
         - ANNEX D (Section 5.10.3 - Manual VPN)
       ios_18:

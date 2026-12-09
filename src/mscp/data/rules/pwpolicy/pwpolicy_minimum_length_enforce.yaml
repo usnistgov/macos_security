@@ -98,7 +98,7 @@ references:
   bsi:
     indigo:
       ios_27:
-        - ANNEX D (Section 5.9 - Device authentication)
+        - ANNEX D (Section 5.10 - Device authentication)
         - ANNEX K
       ios_26:
         - ANNEX D (Section 5.9 - Device authentication)

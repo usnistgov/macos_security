@@ -65,6 +65,10 @@ references:
     cmmc:
       - MP.L2-3.8.7
       - MP.L2-3.8.8
+  bsi:
+    indigo:
+      ios_27:
+        - ANNEX K
   bzk:
     bio:
       - 8.27

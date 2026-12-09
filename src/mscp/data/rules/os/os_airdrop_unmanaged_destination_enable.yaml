@@ -56,7 +56,7 @@ references:
   bsi:
     indigo:
       ios_27:
-        - ANNEX D (Section 5.7.5 - AirDrop)
+        - ANNEX D (Section 5.8.5 - AirDrop)
         - ANNEX K
       ios_26:
         - ANNEX D (Section 5.7.5 - AirDrop)

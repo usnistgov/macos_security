@@ -87,7 +87,7 @@ references:
   bsi:
     indigo:
       ios_27:
-        - ANNEX D (Section 5.9.1 - Device-Code)
+        - ANNEX D (Section 5.10.1 - Device-Code)
         - ANNEX K
       ios_26:
         - ANNEX D (Section 5.9.1 - Device-Code)
