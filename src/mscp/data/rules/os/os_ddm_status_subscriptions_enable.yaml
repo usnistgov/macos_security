@@ -5,7 +5,10 @@ discussion: |
 
   A device that is out of date or has not been used for a longer period of time has to be quarantined by the device management service based on compliance rules.
 references:
-  nist: {}
+  nist:
+    cce:
+      ios_27:
+        - CCE-97275-2
   bsi:
     indigo:
       ios_27:

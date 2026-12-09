@@ -13,7 +13,10 @@ discussion: |
 
   BSI recommends Oldest for indigo. Major updates must be released by BSI before deployment; once a major update has been released, the cadence is set to Newest so that no further updates of the old version are offered.
 references:
-  nist: {}
+  nist:
+    cce:
+      ios_27:
+        - CCE-97276-0
   bsi:
     indigo:
       ios_27:
