@@ -74,6 +74,9 @@ references:
       - 5.2
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.9.1 - Device-Code)
+        - ANNEX K
       ios_26:
         - ANNEX D (Section 5.9.1 - Device-Code)
         - ANNEX K
@@ -108,6 +111,10 @@ platforms:
       supervised: false
       benchmarks:
         - name: ios_stig
+          severity: high
+        - name: indigo_base
+          severity: high
+        - name: indigo_high
           severity: high
     '26.0':
       supervised: false
