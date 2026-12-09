@@ -23,6 +23,10 @@ references:
         - AIOS-18-017900
     sfr:
       - 'FMT_MOF_EXT.1.2 #47'
+  bsi:
+    indigo:
+      ios_27:
+        - ANNEX K
 platforms:
   iOS:
     '27.0':
@@ -30,6 +34,7 @@ platforms:
       benchmarks:
         - name: ios_stig
           severity: low
+        - name: indigo_high
     '26.0':
       supervised: false
       benchmarks:

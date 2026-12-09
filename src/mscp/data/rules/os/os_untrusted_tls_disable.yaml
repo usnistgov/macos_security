@@ -19,6 +19,8 @@ references:
         - CCE-95593-0
   bsi:
     indigo:
+      ios_27:
+        - ANNEX K
       ios_26:
         - ANNEX K
       ios_18:
@@ -50,6 +52,7 @@ platforms:
       benchmarks:
         - name: cis_lvl2_byod
         - name: cis_lvl2_enterprise
+        - name: indigo_high
     '26.0':
       supervised: false
       benchmarks:

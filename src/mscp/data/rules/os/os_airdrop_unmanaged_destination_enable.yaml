@@ -55,6 +55,9 @@ references:
       - SI.L2-3.14.2
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.8.5 - AirDrop)
+        - ANNEX K
       ios_26:
         - ANNEX D (Section 5.7.5 - AirDrop)
         - ANNEX K
@@ -93,6 +96,10 @@ platforms:
         - name: cis_lvl1_enterprise
         - name: cis_lvl2_enterprise
         - name: ios_stig
+          severity: medium
+        - name: indigo_base
+          severity: medium
+        - name: indigo_high
           severity: medium
     '26.0':
       supervised: false

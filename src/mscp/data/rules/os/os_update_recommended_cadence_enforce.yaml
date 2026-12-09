@@ -1,0 +1,41 @@
+id: os_update_recommended_cadence_enforce
+title: Enforce the Recommended Software Update Cadence
+discussion: |
+  The software update cadence _MUST_ be set to $ODV.
+
+  The cadence specifies how the device shows software updates to the user. When more than one update is available, the device behaves as follows:
+
+  * All - Shows all software update versions.
+  * Oldest - Shows only the oldest (lower numbered) software update version.
+  * Newest - Shows only the newest (highest numbered) software update version.
+
+  With Oldest, if an update for the current major version and a new major version are both available, only the update for the current major version is shown, so security patches can be installed without moving to a major version that has not yet been reviewed. The cadence only selects among multiple available updates; it does not hide a new major version when that is the only update available.
+
+  BSI recommends Oldest for indigo. Major updates must be released by BSI before deployment; once a major update has been released, the cadence is set to Newest so that no further updates of the old version are offered.
+references:
+  nist: {}
+  bsi:
+    indigo:
+      ios_27:
+        - ANNEX K (Section 2 - Declarative Device Management)
+        - ANNEX D (Section 6.3.1.2 - Update management)
+platforms:
+  iOS:
+    '27.0':
+      benchmarks:
+        - name: indigo_high
+odv:
+  hint:
+    datatype: enum
+    description: All|Oldest|Newest
+    validation:
+      enumValues:
+        - All
+        - Oldest
+        - Newest
+  recommended: Oldest
+  indigo_high: Oldest
+ddm_info:
+  declarationtype: com.apple.configuration.softwareupdate.settings
+  ddm_key: RecommendedCadence
+  ddm_value: $ODV

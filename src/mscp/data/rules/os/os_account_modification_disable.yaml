@@ -72,6 +72,8 @@ references:
       - 4.8
   bsi:
     indigo:
+      ios_27:
+        - ANNEX K
       ios_26:
         - ANNEX K
       ios_18:
@@ -100,7 +102,9 @@ platforms:
           string: 'PASS'
     introduced: '14.0'
   iOS:
-    '27.0': {}
+    '27.0':
+      benchmarks:
+        - name: indigo_high
     '26.0':
       supervised: true
       benchmarks:

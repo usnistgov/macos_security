@@ -1,0 +1,27 @@
+id: os_ddm_status_subscriptions_enable
+title: Subscribe to Software Update Status Reports
+discussion: |
+  The device management service _MUST_ subscribe to the status reports of the device, so that the software update compliance of the device can be verified.
+
+  A device that is out of date or has not been used for a longer period of time has to be quarantined by the device management service based on compliance rules.
+references:
+  nist: {}
+  bsi:
+    indigo:
+      ios_27:
+        - ANNEX K (Section 2 - Declarative Device Management)
+        - ANNEX M (Section 5.1 - Declarative Device Management)
+platforms:
+  iOS:
+    '27.0':
+      benchmarks:
+        - name: indigo_base
+        - name: indigo_high
+ddm_info:
+  declarationtype: com.apple.configuration.management.status-subscriptions
+  ddm_key: StatusItems
+  ddm_value:
+    - Name: softwareupdate.install-state
+    - Name: softwareupdate.install-reason
+    - Name: softwareupdate.pending-version
+    - Name: softwareupdate.failure-reason
