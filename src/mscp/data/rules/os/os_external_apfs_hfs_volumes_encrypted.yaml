@@ -40,7 +40,7 @@ platforms:
     enforcement_info:
       check:
         shell: |-
-          /usr/sbin/diskutil list external | /usr/bin/grep -E "APFS Volume|Apple_HFS|Logical Volume" | /usr/bin/awk '{print $NF}' | /usr/bin/xargs -n1 /usr/sbin/diskutil info 2>/dev/null | /usr/bin/awk '/Volume Name:/{ volume_name=$0; sub(/^[ \t]*Volume Name:[ \t]*/,"",volume_name); is_disk_image=""; is_vol_readonly=0; is_media_readonly=0 } /Protocol:/{ is_disk_image=($0 ~ /Disk Image/) } /Volume Read-Only:/{ is_vol_readonly=($0 ~ /Yes/) } /Media Read-Only:/{ is_media_readonly=($0 ~ /Yes/) } /FileVault:/{ if(is_disk_image && is_vol_readonly && is_media_readonly) next; encryption_status=($2=="Yes") ? "Encrypted" : "NOT ENCRYPTED"; printf "%-40s %s\n", volume_name, encryption_status }'
+          ( for id in $(/usr/sbin/diskutil list external | /usr/bin/grep -oE 'disk[0-9]+(s[0-9]+)*' | /usr/bin/sort -u); do /usr/sbin/diskutil info "$id" 2>/dev/null | /usr/bin/awk -v id="$id" '{k=$0; sub(/:.*/,"",k); gsub(/^[ \t]+|[ \t]+$/,"",k); v=$0; sub(/^[^:]*:[ \t]*/,"",v)} k=="Volume Name"{n=v} k=="Type (Bundle)"{t=v} k=="Mount Point"{m=v} k=="Protocol"{p=v} k=="FileVault"{f=v} k=="LV UUID"{cs=1} END{if((t!="apfs"&&t!="hfs")||m~/CoreSimulator/||p=="Disk Image")exit; if(t=="hfs"&&!cs)f="No"; if(f~/^Yes/)exit; nm=(n!=""?n:id); print (f~/^No/)?nm:nm " (unknown)"}'; done | /usr/bin/awk 'length($0){u=u (u?", ":"") $0} END{print (u?"Unencrypted external volumes: " u:"Yes")}' )
         result:
           string: 'Yes'
       fix:
