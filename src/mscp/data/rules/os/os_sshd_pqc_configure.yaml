@@ -50,7 +50,7 @@ platforms:
             if /usr/bin/grep -qi '^[[:space:]]*KexAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf"; then
               /usr/bin/sed -i '' '/^[[:space:]]*KexAlgorithms[[:space:]]/I s/$/,mlkem768x25519-sha256/' "${include_dir}01-mscp-sshd.conf"
             else
-              echo "kexalgorithms $sshd_config_kex,mlkem768x25519-sha256" >> "${include_dir}01-mscp-sshd.conf"
+              echo "kexalgorithms mlkem768x25519-sha256,$sshd_config_kex" >> "${include_dir}01-mscp-sshd.conf"
             fi
           fi
 

@@ -69,7 +69,7 @@ platforms:
                 if [[ "$c" =~ ".ssh/config" ]]; then
                   if /usr/bin/grep -qEi '^[[:space:]]*KexAlgorithms[[:space:]]*mlkem768x25519-sha256' "$c" 2> /dev/null; then
                     old_file=$(cat ~$u/.ssh/config)
-                    echo "kexalgorithms $currentkex,mlkem768x25519-sha256" > ~$u/.ssh/config
+                    echo "kexalgorithms mlkem768x25519-sha256,$currentkex" > ~$u/.ssh/config
                     echo "$old_file" >> ~$u/.ssh/config
                   fi
                 fi
