@@ -8,6 +8,8 @@ discussion: |
   link:https://support.apple.com/en-us/HT207005[]
 
   NOTE: Software update will automatically update XProtect Remediator and Gatekeeper by default in the macOS.
+
+  NOTE: This may no longer be a valid setting in macOS 27.0 and higher, as Apple has removed the ability to disable automatic updates for XProtect Remediator and Gatekeeper.
 references:
   nist:
     cce:
