@@ -108,7 +108,7 @@ platforms:
               tmpdir=$(/usr/bin/mktemp -d) || return 1
               /bin/chmod 700 "$tmpdir"
               /usr/bin/security -q authorizationdb read psso-screensaver > "$tmpdir/psso-screensaver-mscp.plist"
-              /usr/bin/sed -i'' 's/<string>authenticate-session-owner-or-admin<\/string>/<string>$ODV<\/string>/' "$tmpdir/psso-screensaver-mscp.plist"
+              /usr/bin/sed -i.bak 's/<string>authenticate-session-owner-or-admin<\/string>/<string>$ODV<\/string>/' "$tmpdir/psso-screensaver-mscp.plist"
               /usr/bin/security -q authorizationdb write psso-screensaver-mscp < "$tmpdir/psso-screensaver-mscp.plist"
               /usr/bin/security -q authorizationdb write system.login.screensaver psso-screensaver-mscp 2>&1
               /bin/rm -rf "$tmpdir"
