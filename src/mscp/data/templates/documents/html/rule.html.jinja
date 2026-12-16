@@ -1,6 +1,6 @@
 {% set check_tags = ["permanent", "inherent", "n_a", "not_applicable"] %}
 <div class="sect2">
-<h3 id="{{ rule.rule_id | e }}">{{ rule.title | e }}</h3>
+<h3 id="{{ rule.rule_id | e }}">{{ ns2.n }}.{{ rule_num }}. {{ rule.title | e }}</h3>
 <div class="rule-body">
 {% if rule.tags is defined or rule.tags is not none and "supplemental" in rule.tags %}
 {{ rule.discussion | include_replace | asciidoc_to_html }}
