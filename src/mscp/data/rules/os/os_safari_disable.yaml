@@ -16,12 +16,17 @@ references:
       - CM-7(1)
   bsi:
     indigo:
+      ios_27:
+        - ANNEX K
       ios_26:
         - ANNEX K
 platforms:
   iOS:
     '27.0':
       supervised: true
+      benchmarks:
+        - name: indigo_high
+          severity: high
     '26.0':
       supervised: true
       benchmarks:

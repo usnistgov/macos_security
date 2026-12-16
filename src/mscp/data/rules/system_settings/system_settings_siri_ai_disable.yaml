@@ -56,6 +56,10 @@ references:
     controls_v8:
       - 4.1
       - 4.8
+  bsi:
+    indigo:
+      ios_27:
+        - ANNEX K
 platforms:
   macOS:
     '27.0': {}
@@ -67,7 +71,10 @@ platforms:
           string: 'PASS'
     introduced: '27.0'
   iOS:
-    '27.0': {}
+    '27.0':
+      benchmarks:
+        - name: indigo_base
+        - name: indigo_high
     introduced: '27.0'
   visionOS:
     '27.0': {}
