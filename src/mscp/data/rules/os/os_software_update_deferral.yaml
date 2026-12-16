@@ -64,10 +64,9 @@ platforms:
 
           ddmJSON=$(/usr/bin/plutil -convert json /var/db/softwareupdate/SoftwareUpdateDDMStatePersistence.plist -o - )
           minorDDM=$(echo $ddmJSON | /usr/bin/jq .SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.minorOSDeferralPeriod)
-          majorDDM=$(echo $ddmJSON | /usr/bin/jq .SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.majorOSDeferralPeriod)
           systemDDM=$(echo $ddmJSON | /usr/bin/jq .SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.systemUpdatesDeferralPeriod)
 
-          if [[ ($minorDDM -gt $ODV || $majorDDM -gt $ODV || $systemDDM -gt $ODV) || $configprofile -ne "true" ]]; then
+          if [[ ($minorDDM -gt $ODV || $systemDDM -gt $ODV) || $configprofile != "true" ]]; then
             echo "false"
           else
             echo "true"
@@ -91,6 +90,5 @@ ddm_info:
   declarationtype: com.apple.configuration.softwareupdate.settings
   ddm_key: Deferrals
   ddm_value:
-    MajorPeriodInDays: $ODV
     MinorPeriodInDays: $ODV
     SystemPeriodInDays: $ODV
