@@ -4,6 +4,8 @@ discussion: |
   If SSHD is enabled then it _MUST_ be configured for a hybrid Post Quantum Cryptographic (PQC) HostKeyAlgorithms.
 
   NOTE: On macOS 15.2 and higher the SSH configuration can be reset to the macOS default by running /usr/libexec/reset-ssh-configuration.
+
+  IMPORTANT: The SSH configuration requires openSSH 10.6p1 or higher to support the hybrid Post Quantum Cryptographic (PQC) HostKeyAlgorithms which is included in macOS Golden Gate 27.3.
 references:
   nist:
     cce:
