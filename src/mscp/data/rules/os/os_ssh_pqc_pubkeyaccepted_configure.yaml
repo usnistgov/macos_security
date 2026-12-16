@@ -46,35 +46,33 @@ platforms:
           string: pass
       fix:
         shell: |-
-          if [ -f /etc/ssh/crypto.conf ] && /usr/bin/grep -q "Include /etc/ssh/crypto.conf" /etc/ssh/ssh_config.d/100-macos.conf 2>/dev/null; then
-            /bin/ln -fs /etc/ssh/crypto/fips.conf /etc/ssh/crypto.conf
-          fi
+          config=$(/usr/bin/ssh -tt -Gv . 2>&1)
+          pubkey=$(echo "$config" | /usr/bin/awk 'tolower($0) ~ /pubkeyacceptedalgorithms/{print $2}')
           include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/ssh_config | /usr/bin/tr -d '*')
-
           for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-            config=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
-            currentkex=$(echo "$config" | /usr/bin/awk 'tolower($0) ~ /PubkeyAcceptedAlgorithms/{print $2}')
-            configfiles=$(echo "$config" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
-            configarray=( ${(f)configfiles} )
-            if ! echo $config | /usr/bin/grep -q -i "ssh-mldsa44-ed25519" ; then
-              for c in $configarray; do
-                if [[ "$c" == "/etc/ssh/crypto.conf" ]]; then
-                  continue
-                fi
-
-                if /usr/bin/grep -qEi '^[[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]' "$c"; then
-                  /usr/bin/sed -i '' '/^[[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]/I s/$/,ssh-mldsa44-ed25519/' "$c"
-                  break
-                fi
-                if [[ "$c" =~ ".ssh/config" ]]; then
-                  if /usr/bin/grep -qEi '^[[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]*ssh-mldsa44-ed25519' "$c" 2> /dev/null; then
-                    old_file=$(cat ~$u/.ssh/config)
-                    echo "PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,$currentkex" > ~$u/.ssh/config
-                    echo "$old_file" >> ~$u/.ssh/config
+            ssh_config=("PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,${pubkey}")
+            ssh_setting=$(echo $ssh_config | /usr/bin/cut -d " " -f1)
+            /usr/bin/grep -qEi "^$ssh_setting" "${include_dir}01-mscp-ssh.conf" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/" "${include_dir}01-mscp-ssh.conf" || echo "$ssh_config" >> "${include_dir}01-mscp-ssh.conf"
+            for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
+              config=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
+              configfiles=$(echo "$config" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
+              configarray=( ${(f)configfiles} )
+              if ! echo $config | /usr/bin/grep -q -i "$ssh_config" ; then
+                for c in $configarray; do
+                  if [[ "$c" == "/etc/ssh/crypto.conf" ]]; then
+                    continue
                   fi
-                fi
-              done
-            fi
+                  /usr/bin/sudo -u $u /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
+                  if [[ "$c" =~ ".ssh/config" ]]; then
+                    if /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
+                      old_file=$(cat ~$u/.ssh/config)
+                      echo "$ssh_config" > ~$u/.ssh/config
+                      echo "$old_file" >> ~$u/.ssh/config
+                    fi
+                  fi
+                done
+              fi
+            done
           done
 tags:
   - 800-53r5_moderate

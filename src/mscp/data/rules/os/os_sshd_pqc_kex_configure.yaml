@@ -33,7 +33,7 @@ platforms:
     enforcement_info:
       check:
         shell: |-
-          /usr/sbin/sshd -G | /usr/bin/awk 'tolower($1)=="kexalgorithms"{print $2}' | /usr/bin/grep -c -E 'mlkem768x25519-sha256,|sntrup761x25519-sha512@openssh.com,'
+          /usr/sbin/sshd -G | /usr/bin/awk 'tolower($1)=="kexalgorithms"{print $2}' | /usr/bin/grep -i -c -E '^mlkem768x25519-sha256,sntrup761x25519-sha512(,|$)'
         result:
           integer: 1
       fix:

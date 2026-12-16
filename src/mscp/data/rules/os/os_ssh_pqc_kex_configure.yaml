@@ -35,7 +35,7 @@ platforms:
         shell: |-
           ret="pass"
             for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-              sshCheck=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -G . | /usr/bin/awk 'tolower($1)=="kexalgorithms"{print $2}' | /usr/bin/grep -i -c -E '^mlkem768x25519-sha256(,|$)')
+              sshCheck=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -G . | /usr/bin/awk 'tolower($1)=="kexalgorithms"{print $2}' | /usr/bin/grep -i -c -E '^mlkem768x25519-sha256,sntrup761x25519-sha512(,|$)')
               if [[ "$sshCheck" == "0" ]]; then
                 ret="fail"
                 break
@@ -46,35 +46,33 @@ platforms:
           string: pass
       fix:
         shell: |-
-          if [ -f /etc/ssh/crypto.conf ] && /usr/bin/grep -q "Include /etc/ssh/crypto.conf" /etc/ssh/ssh_config.d/100-macos.conf 2>/dev/null; then
-            /bin/ln -fs /etc/ssh/crypto/fips.conf /etc/ssh/crypto.conf
-          fi
+          config=$(/usr/bin/ssh -tt -Gv . 2>&1)
           include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/ssh_config | /usr/bin/tr -d '*')
-
+          currentkex=$(echo "$config" | /usr/bin/awk 'tolower($0) ~ /kexalgorithms/{print $2}')
           for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-            config=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
-            currentkex=$(echo "$config" | /usr/bin/awk 'tolower($0) ~ /kexalgorithms/{print $2}')
-            configfiles=$(echo "$config" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
-            configarray=( ${(f)configfiles} )
-            if ! echo $config | /usr/bin/grep -q -i "mlkem768x25519-sha256" ; then
-              for c in $configarray; do
-                if [[ "$c" == "/etc/ssh/crypto.conf" ]]; then
-                  continue
-                fi
-
-                if /usr/bin/grep -qEi '^[[:space:]]*KexAlgorithms[[:space:]]' "$c"; then
-                  /usr/bin/sed -i '' '/^[[:space:]]*KexAlgorithms[[:space:]]/I s/$/,mlkem768x25519-sha256/' "$c"
-                  break
-                fi
-                if [[ "$c" =~ ".ssh/config" ]]; then
-                  if /usr/bin/grep -qEi '^[[:space:]]*KexAlgorithms[[:space:]]*mlkem768x25519-sha256' "$c" 2> /dev/null; then
-                    old_file=$(cat ~$u/.ssh/config)
-                    echo "kexalgorithms mlkem768x25519-sha256,$currentkex" > ~$u/.ssh/config
-                    echo "$old_file" >> ~$u/.ssh/config
+            ssh_config=("KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,${currentkex}")
+            ssh_setting=$(echo $ssh_config | /usr/bin/cut -d " " -f1)
+            /usr/bin/grep -qEi "^$ssh_setting" "${include_dir}01-mscp-ssh.conf" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/" "${include_dir}01-mscp-ssh.conf" || echo "$ssh_config" >> "${include_dir}01-mscp-ssh.conf"
+            for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
+              config=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
+              configfiles=$(echo "$config" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
+              configarray=( ${(f)configfiles} )
+              if ! echo $config | /usr/bin/grep -q -i "$ssh_config" ; then
+                for c in $configarray; do
+                  if [[ "$c" == "/etc/ssh/crypto.conf" ]]; then
+                    continue
                   fi
-                fi
-              done
-            fi
+                  /usr/bin/sudo -u $u /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
+                  if [[ "$c" =~ ".ssh/config" ]]; then
+                    if /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
+                      old_file=$(cat ~$u/.ssh/config)
+                      echo "$ssh_config" > ~$u/.ssh/config
+                      echo "$old_file" >> ~$u/.ssh/config
+                    fi
+                  fi
+                done
+              fi
+            done
           done
 tags:
   - 800-53r5_moderate

@@ -45,12 +45,12 @@ platforms:
             include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
           fi
 
-          sshd_config_kex="$(/usr/sbin/sshd -G | /usr/bin/awk '/HostKeyAlgorithms/{print $2}')"
-          if [[ "$sshd_config_kex" != "ssh-mldsa44-ed25519"* ]]; then
+          sshd_config_hostkey="$(/usr/sbin/sshd -G | /usr/bin/awk '/HostKeyAlgorithms/{print $2}')"
+          if [[ "$sshd_config_hostkey" != "ssh-mldsa44-ed25519"* ]]; then
             if /usr/bin/grep -qi '^[[:space:]]*HostKeyAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf"; then
-              /usr/bin/sed -i '' '/^[[:space:]]*HostKeyAlgorithms[[:space:]]/I s/$/,ssh-mldsa44-ed25519/' "${include_dir}01-mscp-sshd.conf"
+              /usr/bin/sed -i '' -E '/^[[:space:]]*HostKeyAlgorithms[[:space:]]/I s/^([[:space:]]*HostKeyAlgorithms[[:space:]]+)/\1ssh-mldsa44-ed25519,/' "${include_dir}01-mscp-sshd.conf"
             else
-              echo "HostKeyAlgorithms ssh-mldsa44-ed25519,$sshd_config_kex" >> "${include_dir}01-mscp-sshd.conf"
+              echo "HostKeyAlgorithms ssh-mldsa44-ed25519,$sshd_config_hostkey" >> "${include_dir}01-mscp-sshd.conf"
             fi
           fi
 
