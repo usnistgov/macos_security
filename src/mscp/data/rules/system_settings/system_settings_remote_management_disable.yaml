@@ -83,9 +83,10 @@ platforms:
         - name: nlmapgov_plus
     enforcement_info:
       check:
-        shell: /usr/libexec/mdmclient QuerySecurityInfo 2>/dev/null | /usr/bin/grep -c "RemoteDesktopEnabled = 0"
+        shell: |
+          /usr/libexec/mdmclient QuerySecurityInfo 2>/dev/null | /usr/bin/awk '/AuthenticatedRootVolumeEnabled/ { queried = 1 } /RemoteDesktopEnabled = 1/ { enabled = 1 } END { print (queried && !enabled) ? 0 : 1 }'
         result:
-          integer: 1
+          integer: 0
       fix:
         shell: /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -deactivate -stop
 tags:
