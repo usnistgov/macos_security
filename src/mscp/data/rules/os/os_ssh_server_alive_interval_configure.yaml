@@ -110,7 +110,8 @@ platforms:
                     if [[ "$c" =~ ".ssh/config" ]]; then
                       if /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
                         old_file=$(cat ~$u/.ssh/config)
-                        echo "$ssh_config" > ~$u/.ssh/config            echo "$old_file" >> ~$u/.ssh/config
+                        echo "$ssh_config" > ~$u/.ssh/config
+                        echo "$old_file" >> ~$u/.ssh/config
                       fi
                     fi
                   done
