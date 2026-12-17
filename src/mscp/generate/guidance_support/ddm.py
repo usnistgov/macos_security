@@ -224,8 +224,13 @@ def generate_ddm(build_path: Path, baseline: Baseline, baseline_name: str) -> No
         make_dir(assets_output_path)
         make_dir(configurations_output_path)
 
+    # Skip excluded rules, as the configuration profiles and compliance
+    # script do.
     ddm_rules: list[Macsecurityrule] = [
-        rule for profile in baseline.profile for rule in profile.rules if rule.ddm_info
+        rule
+        for profile in baseline.profile
+        for rule in profile.rules
+        if rule.ddm_info and "Excluded" not in rule.section
     ]
 
     for ddm_rule in ddm_rules:
