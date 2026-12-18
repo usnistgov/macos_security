@@ -77,6 +77,17 @@ references:
     hicp:
       - 3.L.C
       - 8.L.A
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
+      - IH
+      - IM
+      - IL
+      - AH
+      - AM
+      - AL
 platforms:
   macOS:
     '27.0':

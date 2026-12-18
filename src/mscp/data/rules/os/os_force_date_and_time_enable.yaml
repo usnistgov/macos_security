@@ -44,6 +44,11 @@ references:
         - 3.2.1.17 (level 1 - Institutionally-Owned Devices)
     controls_v8:
       - 8.4
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   iOS:
     '27.0':

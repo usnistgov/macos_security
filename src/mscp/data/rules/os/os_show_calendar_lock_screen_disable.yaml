@@ -32,6 +32,11 @@ references:
       - 'FMT_SMF_EXT.1.1 #18'
     cmmc:
       - AC.L2-3.1.10
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
 platforms:
   iOS:
     '27.0':

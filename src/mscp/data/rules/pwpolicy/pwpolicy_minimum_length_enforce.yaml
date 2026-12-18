@@ -106,6 +106,14 @@ references:
       ios_17:
         - ANNEX D (Section 5.9 - Device authentication)
         - ANNEX K
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

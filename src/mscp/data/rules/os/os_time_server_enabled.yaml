@@ -57,6 +57,11 @@ references:
         - 2.3.2.2 (level 1)
     controls_v8:
       - 8.4
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

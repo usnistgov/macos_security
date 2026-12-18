@@ -45,6 +45,11 @@ references:
       - 3.L.C
       - 5.L.A
       - 7.L.B
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

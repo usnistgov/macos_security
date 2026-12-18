@@ -52,6 +52,14 @@ references:
       - 4.8
       - 12.6
       - 13.9
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

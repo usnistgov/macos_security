@@ -31,6 +31,11 @@ references:
         - APPL-15-004002
       macos_14:
         - APPL-14-004002
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

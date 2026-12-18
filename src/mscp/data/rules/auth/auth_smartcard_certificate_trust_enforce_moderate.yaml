@@ -50,6 +50,12 @@ references:
     hicp:
       - 3.L.A
       - 3.L.C
+  cnss:
+    cnssi-1253:
+      - CM
+      - CL
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

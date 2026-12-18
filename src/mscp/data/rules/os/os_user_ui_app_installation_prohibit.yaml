@@ -20,6 +20,14 @@ references:
         - CCE-95595-5
     800-53r5:
       - CM-11(2)
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
+      - IH
+      - IM
+      - IL
 platforms:
   iOS:
     '27.0':

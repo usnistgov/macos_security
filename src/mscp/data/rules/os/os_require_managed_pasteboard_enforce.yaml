@@ -52,6 +52,11 @@ references:
   bzk:
     bio:
       - 8.12
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
 platforms:
   iOS:
     '27.0':

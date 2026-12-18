@@ -29,6 +29,11 @@ references:
       - MP.L1-B.1.VII
       - MP.L2-3.8.3
       - MA.L2-3.7.3
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
 platforms:
   iOS:
     '27.0':

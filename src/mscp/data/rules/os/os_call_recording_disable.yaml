@@ -41,6 +41,11 @@ references:
         - ANNEX K
       ios_18:
         - ANNEX K
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0': {}

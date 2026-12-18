@@ -35,6 +35,11 @@ references:
       - SI.L2-3.14.2
       - SI.L2-3.14.4
       - RA.L2-3.11.3
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   iOS:
     '27.0':

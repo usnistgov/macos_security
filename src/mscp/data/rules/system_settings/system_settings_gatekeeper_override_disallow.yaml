@@ -27,6 +27,11 @@ references:
     bio:
       - 8.19
       - 8.19.01
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

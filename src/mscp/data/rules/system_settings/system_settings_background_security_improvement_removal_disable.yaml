@@ -28,6 +28,11 @@ references:
   bzk:
     bio:
       - 8.08
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':
