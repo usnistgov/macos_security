@@ -54,7 +54,6 @@ profile:
       - auth_pam_su_smartcard_enforce
       - auth_pam_sudo_smartcard_enforce
       - auth_smartcard_allow
-      - auth_smartcard_certificate_trust_enforce_high
       - auth_smartcard_certificate_trust_enforce_moderate
       - auth_smartcard_enforce
       - auth_ssh_password_authentication_disable
@@ -84,6 +83,7 @@ profile:
       - os_asl_log_files_owner_group_configure
       - os_asl_log_files_permissions_configure
       - os_authenticated_root_enable
+      - os_background_security_improvement_install_enable
       - os_bluetooth_modification_disable
       - os_bonjour_disable
       - os_burn_support_disable
@@ -184,6 +184,7 @@ profile:
       - pwpolicy_upper_case_character_enforce
   - section: System Settings
     rules:
+      - system_settings_admin_group_membership_defined
       - system_settings_airplay_receiver_disable
       - system_settings_apple_watch_unlock_disable
       - system_settings_automatic_login_disable
@@ -229,6 +230,7 @@ profile:
       - system_settings_siri_disable
       - system_settings_siri_settings_disable
       - system_settings_smbd_disable
+      - system_settings_softwareupdate_current
       - system_settings_ssh_disable
       - system_settings_ssh_enable
       - system_settings_system_wide_preferences_configure

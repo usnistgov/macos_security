@@ -55,7 +55,6 @@ profile:
       - auth_pam_sudo_smartcard_enforce
       - auth_smartcard_allow
       - auth_smartcard_certificate_trust_enforce_high
-      - auth_smartcard_certificate_trust_enforce_moderate
       - auth_smartcard_enforce
       - auth_ssh_password_authentication_disable
   - section: iCloud
@@ -84,6 +83,7 @@ profile:
       - os_asl_log_files_owner_group_configure
       - os_asl_log_files_permissions_configure
       - os_authenticated_root_enable
+      - os_background_security_improvement_install_enable
       - os_bluetooth_modification_disable
       - os_bonjour_disable
       - os_burn_support_disable
@@ -234,6 +234,7 @@ profile:
       - system_settings_siri_disable
       - system_settings_siri_settings_disable
       - system_settings_smbd_disable
+      - system_settings_softwareupdate_current
       - system_settings_ssh_disable
       - system_settings_ssh_enable
       - system_settings_system_wide_preferences_configure
