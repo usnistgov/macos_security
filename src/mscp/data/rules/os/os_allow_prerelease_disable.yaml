@@ -74,7 +74,7 @@ tags:
   - cnssi-1253_low
   - cnssi-1253_high
 mobileconfig_info:
-  - PayloadType: com.apple.softwareupdate
+  - PayloadType: com.apple.SoftwareUpdate
     PayloadContent:
       - AllowPreReleaseInstallation: false
 ddm_info:
