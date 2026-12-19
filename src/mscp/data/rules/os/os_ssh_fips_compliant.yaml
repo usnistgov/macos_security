@@ -152,7 +152,7 @@ platforms:
               break
             fi
             for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-              sshCheck=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -G . | /usr/bin/tr -d '\r' | /usr/bin/grep -Fxic "$config")
+              sshCheck=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -G . | /usr/bin/tr -d '\r' | /usr/bin/grep -F -x -i -c "$config")
               if [[ "$sshCheck" == "0" ]]; then
                 ret="fail"
                 break
