@@ -68,8 +68,9 @@ platforms:
                   if [[ "$c" =~ ".ssh/config" ]]; then
                     if /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
                       old_file=$(cat ~$u/.ssh/config)
-                      echo "$ssh_config" > ~$u/.ssh/config
-                      echo "$old_file" >> ~$u/.ssh/config
+                      home=$(/usr/bin/dscl . read /Users/$u NFSHomeDirectory | /usr/bin/awk '{print $2}')
+                      echo "$ssh_config" > "$home/.ssh/config"
+                      echo "$old_file" >> "$home/.ssh/config"
                     fi
                   fi
                 done

@@ -1,4 +1,4 @@
-id: os_ssh_pqc_hostkey_configure
+id: os_ssh_pqc_pubkeyaccepted_configure
 title: Configure SSH for Post Quantum Cryptographic PubkeyAcceptedAlgorithms.
 discussion: |
   If SSH is used then it _MUST_ be configured for a hybrid Post Quantum Cryptographic (PQC) PubkeyAcceptedAlgorithms.
@@ -48,33 +48,41 @@ platforms:
           string: pass
       fix:
         shell: |-
-          config=$(/usr/bin/ssh -tt -Gv . 2>&1)
-          pubkey=$(echo "$config" | /usr/bin/awk 'tolower($0) ~ /pubkeyacceptedalgorithms/{print $2}')
+          config=$(/usr/bin/ssh -tt -G . 2>/dev/null)
+          pubkey=$(echo "$config" | /usr/bin/awk 'tolower($1) ~ /pubkeyacceptedalgorithms/{print $2}')
+          pubkey=${pubkey#ssh-mldsa44-ed25519,}
+          global_ssh_config="PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,${pubkey}"
+
           include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/ssh_config | /usr/bin/tr -d '*')
+
           for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-            ssh_config=("PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,${pubkey}")
-            ssh_setting=$(echo $ssh_config | /usr/bin/cut -d " " -f1)
-            /usr/bin/grep -qEi "^$ssh_setting" "${include_dir}01-mscp-ssh.conf" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/" "${include_dir}01-mscp-ssh.conf" || echo "$ssh_config" >> "${include_dir}01-mscp-ssh.conf"
-            for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-              config=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
-              configfiles=$(echo "$config" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
+            ssh_setting=$(echo $global_ssh_config | /usr/bin/cut -d " " -f1)
+            /usr/bin/grep -qEi "^[[:space:]]*$ssh_setting" "${include_dir}01-mscp-ssh.conf" 2>/dev/null && /usr/bin/sed -i "" "s/^[[:space:]]*$ssh_setting.*/${global_ssh_config}/" "${include_dir}01-mscp-ssh.conf" || echo "$global_ssh_config" >> "${include_dir}01-mscp-ssh.conf"
+              userconfig=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
+              pubkey=$(echo "$userconfig" | /usr/bin/awk 'tolower($1) ~ /pubkeyacceptedalgorithms/{print $2}')
+              pubkey=${pubkey#ssh-mldsa44-ed25519,}
+              ssh_config=("PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,${pubkey}")
+              configfiles=$(echo "$userconfig" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
               configarray=( ${(f)configfiles} )
-              if ! echo $config | /usr/bin/grep -q -i "$ssh_config" ; then
+              if ! echo $userconfig | /usr/bin/grep -q -i "$ssh_config" 2>/dev/null; then
                 for c in $configarray; do
                   if [[ "$c" == "/etc/ssh/crypto.conf" ]]; then
                     continue
                   fi
-                  /usr/bin/sudo -u $u /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
+
                   if [[ "$c" =~ ".ssh/config" ]]; then
-                    if /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
-                      old_file=$(cat ~$u/.ssh/config)
-                      echo "$ssh_config" > ~$u/.ssh/config
-                      echo "$old_file" >> ~$u/.ssh/config
+                    if /usr/bin/grep -qEi "^[[:space:]]*$ssh_setting" "$c" 2> /dev/null; then
+                      home=$(/usr/bin/dscl . read /Users/$u NFSHomeDirectory | /usr/bin/awk '{print $2}')
+                      old_file=$(cat "$home/.ssh/config")
+
+                      printf '%s\n' "$ssh_config" > "$home/.ssh/config"
+                      printf '%s\n' "$old_file" >> "$home/.ssh/config"
+                      break
                     fi
                   fi
+                  /usr/bin/sudo -u $u /usr/bin/grep -qEi "^[[:space:]]*$ssh_setting" "$c" && /usr/bin/sed -i "" "s/^[[:space:]]*$ssh_setting.*/${ssh_config}/I" "$c"
                 done
               fi
-            done
           done
 tags:
   - 800-53r5_moderate

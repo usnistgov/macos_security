@@ -49,7 +49,7 @@ platforms:
 
           sshd_config_hostkey="$(/usr/sbin/sshd -G | /usr/bin/awk '/HostKeyAlgorithms/{print $2}')"
           if [[ "$sshd_config_hostkey" != "ssh-mldsa44-ed25519"* ]]; then
-            if /usr/bin/grep -qi '^[[:space:]]*HostKeyAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf"; then
+            if /usr/bin/grep -qi '^[[:space:]]*HostKeyAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf" 2>/dev/null; then
               /usr/bin/sed -i '' -E '/^[[:space:]]*HostKeyAlgorithms[[:space:]]/I s/^([[:space:]]*HostKeyAlgorithms[[:space:]]+)/\1ssh-mldsa44-ed25519,/' "${include_dir}01-mscp-sshd.conf"
             else
               echo "HostKeyAlgorithms ssh-mldsa44-ed25519,$sshd_config_hostkey" >> "${include_dir}01-mscp-sshd.conf"
@@ -65,6 +65,12 @@ platforms:
             fi
             /bin/mv ${include_dir}${file} ${include_dir}20-${file}
           done
+
+          if /usr/sbin/sshd -G | /usr/bin/grep -qi "HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key"; then
+            if [[ ! -f /etc/ssh/ssh_host_mldsa44_ed25519_key ]]; then
+              /usr/bin/ssh-keygen -q -N "" -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+            fi
+          fi
 tags:
   - 800-53r5_moderate
   - 800-53r5_high
