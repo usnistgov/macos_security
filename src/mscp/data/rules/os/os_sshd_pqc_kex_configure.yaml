@@ -45,7 +45,7 @@ platforms:
             include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
           fi
 
-          sshd_config_kex="$(/usr/sbin/sshd -G | /usr/bin/awk 'tolower($1)=="kexalgorithms"{print $2})"
+          sshd_config_kex="$(/usr/sbin/sshd -G | /usr/bin/awk 'tolower($1)=="kexalgorithms"{print $2}')"
           if [[ "$sshd_config_kex" != "mlkem768x25519-sha256"* ]]; then
             if /usr/bin/grep -qi '^[[:space:]]*KexAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf"; then
               /usr/bin/sed -i '' -E '/^[[:space:]]*KexAlgorithms[[:space:]]/I s/^([[:space:]]*KexAlgorithms[[:space:]]+)/\1mlkem768x25519-sha256,sntrup761x25519-sha512,/' "${include_dir}01-mscp-sshd.conf"
