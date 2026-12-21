@@ -3,17 +3,18 @@ title: mscp.common_utils.localization
 description: "Localisation glue for `gettext` and YAML."
 sidebar:
   order: 1
+  label: localization
 ---
 
-> Source: [`src/mscp/common_utils/localization.py`](https://github.com/usnistgov/macos_security/blob/dev_2.0/src/mscp/common_utils/localization.py)
+<div class="api-source not-content"><div class="api-source-file"><span class="api-source-label">Source</span><code class="api-source-path"><span>src/mscp/common_utils/</span><strong>localization.py</strong></code></div><a class="api-source-link" href="https://github.com/usnistgov/macos_security/blob/main/src/mscp/common_utils/localization.py">View on GitHub</a></div>
 
 Localisation glue for `gettext` and YAML.
 
 Wraps `gettext.translation` so the active language can be switched at
 runtime, exposes a `localize_string` shortcut, registers a custom
-``!localize`` YAML tag that translates scalars at load time, and
+`!localize` YAML tag that translates scalars at load time, and
 provides a `get_supported_languages` helper that enumerates the
-language subdirectories under ``config["locales_dir"]``.
+language subdirectories under `config["locales_dir"]`.
 
 
 ## Functions
@@ -131,16 +132,16 @@ Retrieve supported languages.
 get_language_data(language: str, category: str) -> dict[str, Any]
 ```
 
-Load a language YAML file under ``locales_dir/<language>/<category>``.
+Load a language YAML file under `locales_dir/<language>/<category>`.
 
 Failures (missing file, parse error) are logged and yield an empty
 dict so callers can fall back to defaults rather than crash.
 
 **Args**
 
-- **`language`** *(str)* — Language subdirectory (e.g. ``"en"``, ``"de"``).
-- **`category`** *(str)* — YAML file stem within that directory; the ``.yaml`` suffix is appended automatically.
+- **`language`** *(str)* — Language subdirectory (e.g. `"en"`, `"de"`).
+- **`category`** *(str)* — YAML file stem within that directory; the `.yaml` suffix is appended automatically.
 
 **Returns**
 
-- dict[str, Any]: Parsed YAML contents, or ``{}`` on error.
+- dict[str, Any]: Parsed YAML contents, or `{}` on error.

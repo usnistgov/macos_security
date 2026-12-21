@@ -3,9 +3,10 @@ title: mscp.common_utils.sanitize_input
 description: "Validated `input()` wrapper used for interactive CLI prompts."
 sidebar:
   order: 1
+  label: sanitize_input
 ---
 
-> Source: [`src/mscp/common_utils/sanitize_input.py`](https://github.com/usnistgov/macos_security/blob/dev_2.0/src/mscp/common_utils/sanitize_input.py)
+<div class="api-source not-content"><div class="api-source-file"><span class="api-source-label">Source</span><code class="api-source-path"><span>src/mscp/common_utils/</span><strong>sanitize_input.py</strong></code></div><a class="api-source-link" href="https://github.com/usnistgov/macos_security/blob/main/src/mscp/common_utils/sanitize_input.py">View on GitHub</a></div>
 
 Validated `input()` wrapper used for interactive CLI prompts.
 
@@ -19,7 +20,12 @@ and falls back to a default when the user just presses Enter.
 ### sanitize_input
 
 ```python
-sanitize_input(prompt: str, type_: Type[Any] | None=None, range_: Sequence[Any] | None=None, default_: Any | None=None) -> Any
+sanitize_input(
+    prompt: str,
+    type_: Type[Any] | None=None,
+    range_: Sequence[Any] | None=None,
+    default_: Any | None=None,
+) -> Any
 ```
 
 Prompts the user for input, casts it to the specified type, validates it, and returns the validated input.

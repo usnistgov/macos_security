@@ -1,18 +1,19 @@
 ---
 title: mscp.common_utils.customization
-description: "Loader for per-rule customisation YAML overrides."
+description: "Loader for per-rule customization YAML overrides."
 sidebar:
   order: 1
+  label: customization
 ---
 
-> Source: [`src/mscp/common_utils/customization.py`](https://github.com/usnistgov/macos_security/blob/dev_2.0/src/mscp/common_utils/customization.py)
+<div class="api-source not-content"><div class="api-source-file"><span class="api-source-label">Source</span><code class="api-source-path"><span>src/mscp/common_utils/</span><strong>customization.py</strong></code></div><a class="api-source-link" href="https://github.com/usnistgov/macos_security/blob/main/src/mscp/common_utils/customization.py">View on GitHub</a></div>
 
-Loader for per-rule customisation YAML overrides.
+Loader for per-rule customization YAML overrides.
 
-Customisation files live alongside the default rules but only contain
+Customization files live alongside the default rules but only contain
 the keys the user wants to override. `collect_overrides` walks a
 directory tree, gathers them, and returns a flat
-``rule_id → override_dict`` mapping consumed by `Macsecurityrule.load_rules`.
+`rule_id → override_dict` mapping consumed by `Macsecurityrule.load_rules`.
 
 
 ## Functions

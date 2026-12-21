@@ -3,9 +3,12 @@ title: mscp.classes.baseline
 description: "Baseline document model."
 sidebar:
   order: 1
+  label: baseline
+tableOfContents:
+  maxHeadingLevel: 5
 ---
 
-> Source: [`src/mscp/classes/baseline.py`](https://github.com/usnistgov/macos_security/blob/dev_2.0/src/mscp/classes/baseline.py)
+<div class="api-source not-content"><div class="api-source-file"><span class="api-source-label">Source</span><code class="api-source-path"><span>src/mscp/classes/</span><strong>baseline.py</strong></code></div><a class="api-source-link" href="https://github.com/usnistgov/macos_security/blob/main/src/mscp/classes/baseline.py">View on GitHub</a></div>
 
 Baseline document model.
 
@@ -18,40 +21,56 @@ methods to load baselines from YAML and write them back out.
 
 ## Re-exports (`__all__`)
 
-`Author`, `Profile`, `Baseline`
+[`Author`](#author), [`Profile`](#profile), [`Baseline`](#baseline)
 
 ## Classes
 
 ### Author
 
 ```python
-class Author(BaseModelWithAccessors)
+class Author(BaseModel)
 ```
 
-One author or owning organisation of a baseline.
+One author or owning organization of a baseline.
 
 **Attributes**
 
 - **`name`** *(str | None)* — Personal name of the author, if available.
-- **`organization`** *(str | None)* — Organisation the author represents, if applicable.
+- **`organization`** *(str | None)* — Organization the author represents, if applicable.
+- **`additional`** *(bool | None)* — True when this author is in addition to the primary MSCP contributors.
+
+
+#### Properties
+
+##### is_additional
+
+```python
+is_additional -> bool
+```
+
+True if this author is in addition to the primary MSCP contributors.
+
+**Returns**
+
+- **`bool`** — True when `additional` is true, false otherwise.
 
 
 ### Profile
 
 ```python
-class Profile(BaseModelWithAccessors)
+class Profile(BaseModel)
 ```
 
 A named section of a baseline grouping related rules.
 
 Profiles correspond to the top-level groupings rendered in generated
-guidance (``Auditing``, ``Authentication``, ``Operating System``,
-etc.), plus the synthetic special sections (``Inherent``, ``Permanent``,
-``Not Applicable``, ``Supplemental``).
+guidance (`Auditing`, `Authentication`, `Operating System`,
+etc.), plus the synthetic special sections (`Inherent`, `Permanent`,
+`Not Applicable`, `Supplemental`).
 
 **Attributes**
 
-- **`section`** *(str)* — Display name of the section (e.g. ``"Operating System"``).
+- **`section`** *(str)* — Display name of the section (e.g. `"Operating System"`).
 - **`description`** *(str)* — Section description copied from the matching section YAML file.
 - **`rules`** *(list[Macsecurityrule])* — Rules included in this profile, generally sorted by `rule_id`.
 
@@ -59,7 +78,7 @@ etc.), plus the synthetic special sections (``Inherent``, ``Permanent``,
 ### Baseline
 
 ```python
-class Baseline(BaseModelWithAccessors)
+class Baseline(BaseModel)
 ```
 
 An mSCP baseline document.
@@ -72,13 +91,13 @@ set).
 
 **Attributes**
 
-- **`authors`** *(list[Author])* — Authors and/or owning organisations.
+- **`authors`** *(list[Author])* — Authors and/or owning organizations.
 - **`profile`** *(list[Profile])* — Section profiles holding the baseline's rules.
 - **`name`** *(str)* — Short identifier, typically derived from the baseline filename stem.
 - **`title`** *(str)* — Human-readable full title of the baseline.
 - **`description`** *(str)* — Description rendered in generated guidance.
-- **`platform`** *(dict[str, Any])* — Target platform metadata, e.g. ``{"os": "macOS", "version": 15.0}``.
-- **`parent_values`** *(str)* — Name of the parent benchmark this baseline inherits from (e.g. ``"recommended"``), or empty.
+- **`platform`** *(dict[str, Any])* — Target platform metadata, e.g. `{"os": "macOS", "version": 15.0}`.
+- **`parent_values`** *(str)* — Name of the parent benchmark this baseline inherits from (e.g. `"recommended"`), or empty.
 
 
 #### Class Methods
@@ -86,21 +105,21 @@ set).
 ##### from_yaml
 
 ```python
-from_yaml(cls, file_path: Path, language: str='en', custom: bool=False) -> 'Baseline'
+from_yaml(file_path: Path, language: str='en') -> 'Baseline'
 ```
 
 Load a `Baseline` from a YAML file with rules resolved.
 
 Reads the baseline document, then for each profile entry resolves
-the matching section file (under ``config["sections_dir"]``, plus
-``config["custom"]["sections_dir"]`` if `custom` is set) and
-loads its rules via `Macsecurityrule.load_rules`.
+the matching section file.  The custom sections directory (from
+`config["custom"]["sections_dir"]`) is always searched first so
+that user-provided section files shadow the bundled defaults on a
+per-file basis.
 
 **Args**
 
 - **`file_path`** *(Path)* — Path to the baseline YAML file.
-- **`language`** *(str)* — Language code passed through to the file loader for localised strings. Defaults to ``"en"``.
-- **`custom`** *(bool)* — If true, also search the configured custom sections directory when resolving section files. Defaults to ``False``.
+- **`language`** *(str)* — Language code passed through to the file loader for localized strings. Defaults to `"en"`.
 
 **Returns**
 
@@ -109,36 +128,49 @@ loads its rules via `Macsecurityrule.load_rules`.
 ##### create_new
 
 ```python
-create_new(cls, output_file: Path, rules: list[Macsecurityrule], baseline_name: str | None, authors: list[Author], full_title: str, benchmark: str, os_type: str, os_version: float, baseline_dict: dict[str, Any], language: str='en') -> None
+create_new(
+    output_file: Path,
+    rules: list[Macsecurityrule],
+    baseline_name: str | None,
+    authors: list[Author],
+    full_title: str,
+    benchmark: str,
+    os_type: str,
+    os_version: float,
+    baseline_dict: dict[str, Any],
+    language: str='en',
+) -> 'Baseline'
 ```
 
 Build a new baseline from a rule set and write it to YAML.
 
-Groups ``rules`` into profiles by their `section` (or by special
-section tags ``inherent``, ``permanent``, ``n_a``, ``supplemental``
+Groups `rules` into profiles by their `section` (or by special
+section tags `inherent`, `permanent`, `n_a`, `supplemental`
 when present), loads section descriptions from
-``config["sections_dir"]``, and serialises the result via
-`to_yaml`. If ``baseline_dict`` lacks a ``title`` or
-``description`` they're synthesised from the other arguments.
+`config["sections_dir"]`, and serializes the result via
+`to_yaml`. If `baseline_dict` lacks a `title` or
+`description` they're synthesized from the other arguments.
 
 **Args**
 
 - **`output_file`** *(Path)* — Destination YAML file for the new baseline.
 - **`rules`** *(list[Macsecurityrule])* — Rules to include.
-- **`baseline_name`** *(str | None)* — Short identifier folded into the synthesised title/description if those aren't supplied.
+- **`baseline_name`** *(str | None)* — Short identifier folded into the synthesized title/description if those aren't supplied.
 - **`authors`** *(list[Author])* — Authors attributed to the baseline.
-- **`full_title`** *(str)* — Long-form title prepended to the synthesised ``title`` and ``description`` when set.
-- **`benchmark`** *(str)* — Benchmark identifier (e.g. ``"recommended"``); stored as ``parent_values`` and used to extend the synthesised description when equal to ``"recommended"``.
-- **`os_type`** *(str)* — Operating-system family (e.g. ``"macOS"``).
-- **`os_version`** *(float)* — Operating-system version (e.g. ``15.0``).
-- **`baseline_dict`** *(dict[str, Any])* — Additional baseline metadata merged into the constructor; ``title`` and ``description`` are filled in if absent.
-- **`language`** *(str)* — Language code for loaded section descriptions. Defaults to ``"en"``.
+- **`full_title`** *(str)* — Long-form title prepended to the synthesized `title` and `description` when set.
+- **`benchmark`** *(str)* — Benchmark identifier (e.g. `"recommended"`); stored as `parent_values` and used to extend the synthesized description when equal to `"recommended"`.
+- **`os_type`** *(str)* — Operating-system family (e.g. `"macOS"`).
+- **`os_version`** *(float)* — Operating-system version (e.g. `15.0`).
+- **`baseline_dict`** *(dict[str, Any])* — Additional baseline metadata merged into the constructor; `title` and `description` are filled in if absent.
+- **`language`** *(str)* — Language code for loaded section descriptions. Defaults to `"en"`.
+
+**Returns**
+
+- **`Baseline`** — The newly constructed and written baseline.
 
 **Side Effects**
 
-- Writes the generated baseline to ``output_file``. Reads every
-- ``*.y*ml`` file in ``config["sections_dir"]`` to resolve
-- section descriptions.
+- Writes the generated baseline to `output_file`. Reads every `*.y*ml` file in `config["sections_dir"]` to resolve section descriptions.
 
 
 #### Methods
@@ -146,13 +178,13 @@ when present), loads section descriptions from
 ##### to_dataframe
 
 ```python
-to_dataframe(self) -> pd.DataFrame
+to_dataframe() -> pd.DataFrame
 ```
 
 Flatten the baseline's rules into a `pandas.DataFrame`.
 
-Each rule contributes one row. The nested ``references`` mapping
-is unpacked so each reference namespace (``nist``, ``disa``, etc.)
+Each rule contributes one row. The nested `references` mapping
+is unpacked so each reference namespace (`nist`, `disa`, etc.)
 becomes its own column.
 
 **Returns**
@@ -162,18 +194,16 @@ becomes its own column.
 ##### to_yaml
 
 ```python
-to_yaml(self, output_path: Path) -> None
+to_yaml(output_path: Path) -> None
 ```
 
-Serialise this baseline to YAML in canonical key order.
+Serialize this baseline to YAML in canonical key order.
 
-The serialised document orders top-level keys as ``title``,
-``description``, ``authors``, ``parent_values``, ``platform``,
-``profile`` (any other keys are dropped), and orders profiles by
-a fixed sequence (``Auditing``, ``Authentication``, ``iCloud``,
-``Operating System``, ``Password Policy``, ``System Settings``,
-followed by the special sections). Within each profile, ``rules``
-is reduced to a sorted list of rule IDs.
+The serialized document orders top-level keys as `title`,
+`description`, `authors`, `parent_values`, `platform`,
+`profile` (any other keys are dropped), and orders profiles by
+`_PROFILE_ORDER` (unknown sections sort to the end). Within each
+profile, `rules` is reduced to a sorted list of rule IDs.
 
 **Args**
 

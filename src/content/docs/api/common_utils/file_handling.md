@@ -3,9 +3,38 @@ title: mscp.common_utils.file_handling
 description: "API reference for `mscp.common_utils.file_handling`."
 sidebar:
   order: 1
+  label: file_handling
+tableOfContents:
+  maxHeadingLevel: 5
 ---
 
-> Source: [`src/mscp/common_utils/file_handling.py`](https://github.com/usnistgov/macos_security/blob/dev_2.0/src/mscp/common_utils/file_handling.py)
+<div class="api-source not-content"><div class="api-source-file"><span class="api-source-label">Source</span><code class="api-source-path"><span>src/mscp/common_utils/</span><strong>file_handling.py</strong></code></div><a class="api-source-link" href="https://github.com/usnistgov/macos_security/blob/main/src/mscp/common_utils/file_handling.py">View on GitHub</a></div>
+
+## Constants
+
+### ENCODING
+
+```python
+ENCODING: str = 'utf-8'
+```
+
+## Classes
+
+### MyDumper
+
+```python
+class MyDumper(yaml.Dumper)
+```
+
+
+#### Methods
+
+##### increase_indent
+
+```python
+increase_indent(flow=False, indentless=False)
+```
+
 
 ## Functions
 
@@ -226,7 +255,11 @@ Creates a JSON file at the specified file path with the given data.
 ### create_csv
 
 ```python
-create_csv(file_path: Path, data: list[dict[str, Any]], append: bool=False) -> None
+create_csv(
+    file_path: Path,
+    data: list[dict[str, Any]],
+    append: bool=False,
+) -> None
 ```
 
 Creates a CSV file at the specified file path with the given data.
@@ -266,7 +299,13 @@ Logs:
 ### append_text
 
 ```python
-append_text(file_path: Path, text: str, encoding: str=ENCODING, errors=None, newline=None) -> None
+append_text(
+    file_path: Path,
+    text: str,
+    encoding: str=ENCODING,
+    errors=None,
+    newline=None,
+) -> None
 ```
 
 Append text to a file, creating the file if it does not exist.
