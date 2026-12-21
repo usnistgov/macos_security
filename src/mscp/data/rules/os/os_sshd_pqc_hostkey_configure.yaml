@@ -40,36 +40,40 @@ platforms:
           integer: 1
       fix:
         shell: |-
-          include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
-
-          if [[ -z $include_dir ]]; then
-            /usr/bin/sed -i.bk "1s/.*/Include \/etc\/ssh\/sshd_config.d\/\*/" /etc/ssh/sshd_config
+          if /usr/bin/ssh -Q key | /usr/bin/grep -qx 'ssh-mldsa44-ed25519'; then
             include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
-          fi
 
-          sshd_config_hostkey="$(/usr/sbin/sshd -G | /usr/bin/awk '/HostKeyAlgorithms/{print $2}')"
-          if [[ "$sshd_config_hostkey" != "ssh-mldsa44-ed25519"* ]]; then
-            if /usr/bin/grep -qi '^[[:space:]]*HostKeyAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf" 2>/dev/null; then
-              /usr/bin/sed -i '' -E '/^[[:space:]]*HostKeyAlgorithms[[:space:]]/I s/^([[:space:]]*HostKeyAlgorithms[[:space:]]+)/\1ssh-mldsa44-ed25519,/' "${include_dir}01-mscp-sshd.conf"
-            else
-              echo "HostKeyAlgorithms ssh-mldsa44-ed25519,$sshd_config_hostkey" >> "${include_dir}01-mscp-sshd.conf"
+            if [[ -z $include_dir ]]; then
+              /usr/bin/sed -i.bk "1s/.*/Include \/etc\/ssh\/sshd_config.d\/\*/" /etc/ssh/sshd_config
+              include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
             fi
-          fi
 
-          for file in $(ls ${include_dir}); do
-            if [[ "$file" == "100-macos.conf" ]]; then
-                continue
+            sshd_config_hostkey="$(/usr/sbin/sshd -G | /usr/bin/awk '/HostKeyAlgorithms/{print $2}')"
+            if [[ "$sshd_config_hostkey" != "ssh-mldsa44-ed25519"* ]]; then
+              if /usr/bin/grep -qi '^[[:space:]]*HostKeyAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf" 2>/dev/null; then
+                /usr/bin/sed -i '' -E '/^[[:space:]]*HostKeyAlgorithms[[:space:]]/I s/^([[:space:]]*HostKeyAlgorithms[[:space:]]+)/\1ssh-mldsa44-ed25519,/' "${include_dir}01-mscp-sshd.conf"
+              else
+                echo "HostKeyAlgorithms ssh-mldsa44-ed25519,$sshd_config_hostkey" >> "${include_dir}01-mscp-sshd.conf"
+              fi
             fi
-            if [[ "$file" == "01-mscp-sshd.conf" ]]; then
-                break
-            fi
-            /bin/mv ${include_dir}${file} ${include_dir}20-${file}
-          done
 
-          if /usr/sbin/sshd -G | /usr/bin/grep -qi "HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key"; then
-            if [[ ! -f /etc/ssh/ssh_host_mldsa44_ed25519_key ]]; then
-              /usr/bin/ssh-keygen -q -N "" -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+            for file in $(ls ${include_dir}); do
+              if [[ "$file" == "100-macos.conf" ]]; then
+                  continue
+              fi
+              if [[ "$file" == "01-mscp-sshd.conf" ]]; then
+                  break
+              fi
+              /bin/mv ${include_dir}${file} ${include_dir}20-${file}
+            done
+
+            if /usr/sbin/sshd -G | /usr/bin/grep -qi "HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key"; then
+              if [[ ! -f /etc/ssh/ssh_host_mldsa44_ed25519_key ]]; then
+                /usr/bin/ssh-keygen -q -N "" -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+              fi
             fi
+          else
+            echo "openSSH does not support mldsa44-ed25519, you must upgrade to OpenSSH 10.6p1 or later (which is included in macOS Golden Gate 27.3 or later) to support the hybrid Post Quantum Cryptographic (PQC) HostKeyAlgorithms."
           fi
 tags:
   - 800-53r5_moderate

@@ -38,31 +38,36 @@ platforms:
           integer: 1
       fix:
         shell: |-
-          include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
+          if /usr/bin/ssh -Q key | /usr/bin/grep -qx 'ssh-mldsa44-ed25519'; then
 
-          if [[ -z $include_dir ]]; then
-            /usr/bin/sed -i.bk "1s/.*/Include \/etc\/ssh\/sshd_config.d\/\*/" /etc/ssh/sshd_config
             include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
-          fi
 
-          sshd_config_pubkeyaccepted="$(/usr/sbin/sshd -G | /usr/bin/awk '/PubkeyAcceptedAlgorithms/{print $2}')"
-          if [[ "$sshd_config_pubkeyaccepted" != "ssh-mldsa44-ed25519"* ]]; then
-            if /usr/bin/grep -qi '^[[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf"; then
-              /usr/bin/sed -i '' -E '/^[[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]/I s/^([[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]+)/\1ssh-mldsa44-ed25519,/' "${include_dir}01-mscp-sshd.conf"
-            else
-              echo "PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,$sshd_config_pubkeyaccepted" >> "${include_dir}01-mscp-sshd.conf"
+            if [[ -z $include_dir ]]; then
+              /usr/bin/sed -i.bk "1s/.*/Include \/etc\/ssh\/sshd_config.d\/\*/" /etc/ssh/sshd_config
+              include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
             fi
-          fi
 
-          for file in $(ls ${include_dir}); do
-            if [[ "$file" == "100-macos.conf" ]]; then
-                continue
+            sshd_config_pubkeyaccepted="$(/usr/sbin/sshd -G | /usr/bin/awk '/PubkeyAcceptedAlgorithms/{print $2}')"
+            if [[ "$sshd_config_pubkeyaccepted" != "ssh-mldsa44-ed25519"* ]]; then
+              if /usr/bin/grep -qi '^[[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf"; then
+                /usr/bin/sed -i '' -E '/^[[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]/I s/^([[:space:]]*PubkeyAcceptedAlgorithms[[:space:]]+)/\1ssh-mldsa44-ed25519,/' "${include_dir}01-mscp-sshd.conf"
+              else
+                echo "PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,$sshd_config_pubkeyaccepted" >> "${include_dir}01-mscp-sshd.conf"
+              fi
             fi
-            if [[ "$file" == "01-mscp-sshd.conf" ]]; then
-                break
-            fi
-            /bin/mv ${include_dir}${file} ${include_dir}20-${file}
-          done
+
+            for file in $(ls ${include_dir}); do
+              if [[ "$file" == "100-macos.conf" ]]; then
+                  continue
+              fi
+              if [[ "$file" == "01-mscp-sshd.conf" ]]; then
+                  break
+              fi
+              /bin/mv ${include_dir}${file} ${include_dir}20-${file}
+            done
+          else
+              echo "openSSH does not support mldsa44-ed25519, you must upgrade to macOS Golden Gate 27.3 or higher to support the hybrid Post Quantum Cryptographic (PQC) PubkeyAcceptedAlgorithms."
+          fi
 tags:
   - 800-53r5_moderate
   - 800-53r5_high
