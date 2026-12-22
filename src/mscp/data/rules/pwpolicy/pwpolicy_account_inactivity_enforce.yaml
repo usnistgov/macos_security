@@ -41,6 +41,12 @@ references:
   cis:
     controls_v8:
       - 5.3
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - IH
+      - IM
 platforms:
   macOS:
     '27.0':

@@ -53,6 +53,11 @@ references:
     controls_v8:
       - 7.3
       - 7.4
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

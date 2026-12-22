@@ -38,6 +38,11 @@ references:
         - APPL-14-001031
     cmmc:
       - AU.L2-3.3.4
+  cnss:
+    cnssi-1253:
+      - AH
+      - AM
+      - AL
 platforms:
   macOS:
     '27.0':

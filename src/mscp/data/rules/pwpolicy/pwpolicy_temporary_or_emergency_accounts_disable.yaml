@@ -45,6 +45,12 @@ references:
         - APPL-15-000012
       macos_14:
         - APPL-14-000012
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - IH
+      - IM
 platforms:
   macOS:
     '27.0':

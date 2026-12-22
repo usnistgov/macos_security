@@ -29,6 +29,10 @@ references:
     hicp:
       - 3.L.A
       - 3.L.C
+  cnss:
+    cnssi-1253:
+      - CH
+      - IH
 platforms:
   macOS:
     '27.0': {}

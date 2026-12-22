@@ -31,6 +31,14 @@ references:
     cmmc:
       - AC.L1-B.1.III
       - AC.L2-3.1.20
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
+      - IH
+      - IM
+      - IL
 platforms:
   iOS:
     '27.0': {}

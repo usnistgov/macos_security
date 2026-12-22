@@ -71,6 +71,11 @@ references:
       - 10.1
       - 10.2
       - 10.5
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

@@ -59,6 +59,14 @@ references:
     indigo:
       ios_26:
         - ANNEX K
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

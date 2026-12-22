@@ -53,6 +53,11 @@ references:
         - 3.2.1.8 (level 2 - Institutionally-Owned Devices)
     controls_v8:
       - 1.2
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
 platforms:
   iOS:
     '27.0':

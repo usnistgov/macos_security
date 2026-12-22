@@ -60,6 +60,14 @@ references:
         - 2.6.4 (level 1)
     controls_v8:
       - 4.8
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
+      - IH
+      - IM
+      - IL
 platforms:
   macOS:
     '27.0':

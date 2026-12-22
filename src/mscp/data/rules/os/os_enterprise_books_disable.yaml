@@ -43,6 +43,11 @@ references:
         - ANNEX K
       ios_17:
         - ANNEX K
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   iOS:
     '27.0':

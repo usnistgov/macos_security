@@ -60,6 +60,14 @@ references:
       ios_17:
         - ANNEX D (Section 5.6.3 - Contacts)
         - ANNEX K
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
+      - IH
+      - IM
+      - IL
 platforms:
   iOS:
     '27.0':

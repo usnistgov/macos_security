@@ -39,6 +39,11 @@ references:
       - 8.01
       - 8.09
       - 8.18
+  cnss:
+    cnssi-1253:
+      - IH
+      - IM
+      - IL
 platforms:
   iOS:
     '27.0': {}

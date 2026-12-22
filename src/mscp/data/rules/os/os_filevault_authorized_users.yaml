@@ -15,6 +15,11 @@ references:
         - CCE-92790-5
     800-53r5:
       - AC-2(11)
+  cnss:
+    cnssi-1253:
+      - CH
+      - IH
+      - AH
 platforms:
   macOS:
     '27.0': {}

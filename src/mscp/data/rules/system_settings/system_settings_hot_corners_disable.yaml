@@ -35,6 +35,11 @@ references:
         - APPL-14-000007
     cmmc:
       - AC.L2-3.1.10
+  cnss:
+    cnssi-1253:
+      - CH
+      - CM
+      - CL
 platforms:
   macOS:
     '27.0':
