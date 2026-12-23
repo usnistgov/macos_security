@@ -13,7 +13,12 @@ export default defineConfig({
 				src: './src/assets/logo.png',
 			},
 			components: {
+				Header: './src/components/Header.astro',
 				Hero: './src/components/Hero.astro',
+				PageFrame: './src/components/PageFrame.astro',
+				SiteTitle: './src/components/SiteTitle.astro',
+				SocialIcons: './src/components/SocialIcons.astro',
+				ThemeSelect: './src/components/ThemeSelect.astro',
 			},
 			customCss: [
 				// Path to your custom CSS file
@@ -21,6 +26,21 @@ export default defineConfig({
 				'./src/styles/home_page.css',
 			],
 head: [
+			  // Set the saved theme and platform color before the page shows, so nothing flashes
+			  {
+			    tag: 'script',
+			    content: `(() => {
+				let platform = 'macos';
+				let theme = 'auto';
+				try {
+					platform = localStorage.getItem('mscp-platform') || platform;
+					theme = localStorage.getItem('starlight-theme') || theme;
+				} catch {}
+				const root = document.documentElement;
+				root.dataset.platform = ['ios', 'visionos'].includes(platform) ? platform : 'macos';
+				root.dataset.themeChoice = ['light', 'dark'].includes(theme) ? theme : 'auto';
+			  })();`,
+			  },
 			  {
 			    tag: 'link',
     			    attrs: {
@@ -80,7 +100,7 @@ head: [
 					collapsed: true,
 					items: [
 						{ label: 'What Are Baselines?', link: '/baselines/what-are-baselines/' },
-						{ label: 'How To Generate Baseline', link: '/baselines/how-to-generate-baselines/' },
+						{ label: 'How to Generate Baselines', link: '/baselines/how-to-generate-baselines/' },
 						{ label: 'Baseline File Layout', link: '/baselines/baseline-file-layout/' },
 						{ label: 'Tailoring a Baseline', link: '/baselines/tailoring-a-baseline/' },
 					],
@@ -90,7 +110,7 @@ head: [
 					collapsed: true,
 					items: [
 						{ label: 'What Is Guidance?', link: '/guidance/what-is-guidance/' },
-						{ label: 'How To Generate Guidance', link: '/guidance/how-to-generate-guidance/' },
+						{ label: 'How to Generate Guidance', link: '/guidance/how-to-generate-guidance/' },
 						{ label: 'Guidance File Example', link: '/guidance/guidance-file-example/' },
 					],
 				},
@@ -107,7 +127,7 @@ head: [
 					label: 'DDM Components',
 					collapsed: true,
 					items: [
-						{ label: 'What is DDM?', link: '/ddm-components/what-is-ddm/' },
+						{ label: 'What Is DDM?', link: '/ddm-components/what-is-ddm/' },
 						{ label: 'How to Generate DDM Components', link: '/ddm-components/how-to-generate-ddm-components/' },
 						{ label: 'DDM Component Layout', link: '/ddm-components/ddm-component-layout/' },
 					],
@@ -119,7 +139,7 @@ head: [
 						{ label: 'What Are Compliance Scripts?', link: '/compliance-scripts/what-are-compliance-scripts/' },
 						{ label: 'How to Generate Compliance Scripts', link: '/compliance-scripts/how-to-generate-compliance-scripts/' },
 						{ label: 'Compliance Script Layout', link: '/compliance-scripts/compliance-script-layout/' },
-						{ label: 'Exemptions', link: '/compliance-scripts/exempting-rules/' },
+						{ label: 'Exempting Rules', link: '/compliance-scripts/exempting-rules/' },
 					],
 				},
 				{
@@ -145,20 +165,9 @@ head: [
 					items: [
 						{ label: 'Directory Layout', link: '/repository/directory-layout/' },
 						{ label: 'Includes Directory', link: '/repository/includes-directory/' },
-						{ label: 'Rules File Layout', link: '/repository/rule-file-layout/' },
+						{ label: 'Rule File Layout', link: '/repository/rule-file-layout/' },
 						{ label: 'Sections File Layout', link: '/repository/sections-file-layout/' },
-						{ label: 'Script Arguments List', link: '/repository/script-arguments-list/' },
-					],
-				},
-				{
-					label: 'More Information',
-					collapsed: true,
-					items: [
-						{ label: 'mSCP Training/Resources', link: '/more-information/resources/' },
-						{ label: 'Additional Documents', link: '/more-information/additional-documents/' },
-						{ label: 'Contributing', link: '/more-information/contributing/' },
-						{ label: 'Vendor Attribution', link: '/more-information/vendor-attribution/' },
-						{ label: 'FAQ', link: '/more-information/faq/' },
+						{ label: 'Script Arguments', link: '/repository/script-arguments-list/' },
 					],
 				},
 				{
@@ -166,6 +175,17 @@ head: [
 					collapsed: true,
 					badge: { text: 'New', variant: 'success' },
 					items: [{ autogenerate: { directory: 'api' } }],
+				},
+				{
+					label: 'More Information',
+					collapsed: true,
+					items: [
+						{ label: 'Training & Resources', link: '/more-information/resources/' },
+						{ label: 'Additional Documents', link: '/more-information/additional-documents/' },
+						{ label: 'How to Contribute', link: '/more-information/contributing/' },
+						{ label: 'Vendor Attribution', link: '/more-information/vendor-attribution/' },
+						{ label: 'FAQ', link: '/more-information/faq/' },
+					],
 				},
 			],
 			editLink: {

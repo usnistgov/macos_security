@@ -1,0 +1,220 @@
+---
+// Custom header. Starlight's default, plus:
+//  - the search box sits right after the site title
+//  - section links next to the GitHub and Slack icons
+//  - the logo glow is not cut off on hover
+import config from 'virtual:starlight/user-config';
+
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+
+/**
+ * Render the `Search` component if Pagefind is enabled or the default search component has been overridden.
+ */
+const shouldRenderSearch =
+	config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+
+// Links across the top. A link is highlighted on any page under its prefixes.
+const sections: { label: string; href: string; prefixes: string[] }[] = [
+	{ label: 'Getting Started', href: '/welcome/getting-started/', prefixes: ['/welcome/'] },
+	{ label: "What's New", href: '/mscp-2/overview/', prefixes: ['/mscp-2/'] },
+	{
+		label: 'Guides',
+		href: '/baselines/what-are-baselines/',
+		prefixes: [
+			'/baselines/',
+			'/guidance/',
+			'/configuration-profiles/',
+			'/ddm-components/',
+			'/compliance-scripts/',
+			'/other/',
+			'/personalization/',
+			'/repository/',
+		],
+	},
+	{ label: 'API Reference', href: '/api/', prefixes: ['/api/'] },
+	{ label: 'Resources', href: '/more-information/resources/', prefixes: ['/more-information/'] },
+];
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const withSlash = (p: string) => (p.endsWith('/') ? p : p + '/');
+const pathname = withSlash(Astro.url.pathname);
+const path = pathname.startsWith(base + '/') ? pathname.slice(base.length) : pathname;
+
+const active = sections.find((s) => s.prefixes.some((prefix) => path.startsWith(prefix)));
+---
+
+<div class="header">
+	<div class="title-wrapper sl-flex"><SiteTitle /></div>
+	<div class="search-wrapper sl-flex print:hidden">{shouldRenderSearch && <Search />}</div>
+	<div class="sl-hidden md:sl-flex print:hidden right-group">
+		<nav class="section-links" aria-label="Sections">
+			{
+				sections.map((s) => (
+					<a
+						href={base + s.href}
+						class:list={{ current: s === active }}
+						aria-current={path === s.href ? 'page' : undefined}
+					>
+						{s.label}
+					</a>
+				))
+			}
+		</nav>
+		<div class="sl-flex social-icons"><SocialIcons /></div>
+		<ThemeSelect />
+		<LanguageSelect />
+	</div>
+</div>
+
+<script>
+	// Links that do not fit are hidden. Keep the keyboard from reaching them too.
+	const nav = document.querySelector<HTMLElement>('.section-links');
+	if (nav) {
+		const links = [...nav.querySelectorAll('a')];
+		const update = () => {
+			const firstRow = links[0]?.offsetTop ?? 0;
+			for (const link of links) link.inert = link.offsetTop > firstRow;
+		};
+		new ResizeObserver(update).observe(nav);
+		update();
+	}
+</script>
+
+<style>
+	/* Home and 404 have no mobile menu, so keep the icons and buttons in the bar on phones */
+	@media (max-width: 49.99rem) {
+		:global(:root:not([data-has-sidebar])) .header {
+			justify-content: flex-end;
+			gap: 0.5rem;
+		}
+		:global(:root:not([data-has-sidebar])) .title-wrapper {
+			margin-inline-end: auto;
+		}
+		:global(:root:not([data-has-sidebar])) .right-group {
+			display: flex;
+		}
+		:global(:root:not([data-has-sidebar])) .social-icons::after {
+			display: none;
+		}
+	}
+	@media (max-width: 23.99rem) {
+		:global(:root:not([data-has-sidebar])) .social-icons {
+			display: none;
+		}
+	}
+
+	@layer starlight.core {
+		.header {
+			display: flex;
+			gap: var(--sl-nav-gap);
+			justify-content: space-between;
+			align-items: center;
+			height: 100%;
+		}
+
+		.title-wrapper {
+			min-width: 0;
+		}
+
+		.right-group,
+		.social-icons {
+			align-items: center;
+		}
+		.right-group {
+			gap: 0.5rem;
+		}
+		/* Divider between the social icons and the theme and platform buttons. */
+		.social-icons::after {
+			content: '';
+			height: 2rem;
+			margin-inline-start: 0.25rem;
+			border-inline-end: 1px solid var(--sl-color-gray-5);
+		}
+
+		/* Section links only show on wider screens */
+		.section-links {
+			display: none;
+		}
+
+		@media (min-width: 50rem) {
+			.header {
+				display: grid;
+				grid-template-columns:
+					/* site title */
+					auto
+					/* search box - takes the space that is left */
+					minmax(12rem, 1fr)
+					/* links and buttons */
+					auto;
+				align-content: center;
+			}
+
+			.right-group {
+				justify-content: flex-end;
+				min-width: 0;
+			}
+			.social-icons,
+			.right-group > :global(:not(.section-links)) {
+				flex: none;
+			}
+			/* Divider between the section links and the social icons. */
+			.social-icons::before {
+				content: '';
+				height: 2rem;
+				margin-inline-end: 0.25rem;
+				border-inline-start: 1px solid var(--sl-color-gray-5);
+			}
+
+			/* One row of links. Ones that do not fit wrap to a second row, which is hidden. */
+			.section-links {
+				display: flex;
+				flex: 0 1 auto;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				gap: 2rem 0.25rem;
+				height: 2.25rem;
+				min-width: 0;
+				overflow: hidden;
+			}
+
+			/* Rounded button look, same as the search box */
+			.section-links a {
+				display: flex;
+				align-items: center;
+				height: 2.25rem;
+				padding: 0 0.7rem;
+				/* Keep the focus ring inside the link so it is not cut off */
+				outline-offset: -2px;
+				border-radius: 0.5rem;
+				font-size: var(--sl-text-sm);
+				font-weight: 500;
+				line-height: 1.25rem;
+				text-decoration: none;
+				white-space: nowrap;
+				color: var(--sl-color-gray-2);
+				transition:
+					color 0.2s ease,
+					background-color 0.2s ease;
+			}
+			.section-links a:hover {
+				color: var(--sl-color-white);
+				background-color: var(--mscp-hover-bg);
+			}
+			/* The section you are in */
+			.section-links a.current {
+				color: var(--sl-color-text-accent);
+				background-color: color-mix(in srgb, var(--sl-color-text-accent) 14%, transparent);
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.section-links a {
+				transition: none;
+			}
+		}
+	}
+</style>

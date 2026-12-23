@@ -1,3 +1,8 @@
+/* Stop the home page logo from making the page scroll sideways */
+:root:not([data-has-sidebar]) .main-frame {
+    overflow-x: clip;
+}
+
 /* Hero image and HTML container styles */
 .hero img,
 .hero > .hero-html {
@@ -23,24 +28,24 @@
 /* Applies a lighter green glow and increased brightness to hero images in light mode */
 :root:not([data-theme='dark']) .hero img {
     /* Lighter green glow for light mode */
-    filter: drop-shadow(0 0 16px #7ed957) brightness(1.1);
+    filter: drop-shadow(0 0 16px var(--mscp-hero-glow)) brightness(1.1);
 }
 
 /* Dark mode hero image color */
 /* Applies a deeper green glow and increased brightness to hero images in dark mode */
 :root[data-theme='dark'] .hero img {
     /* Deeper green glow for dark mode */
-    filter: drop-shadow(0 0 16px #236c2b) brightness(1.1);
+    filter: drop-shadow(0 0 16px var(--mscp-hero-glow)) brightness(1.1);
 }
 
 /* Button colors: background always dark green, text adapts to mode */
 /* Define CSS variables for hero button background and text color based on theme */
 :root:not([data-theme='dark']) {
-    --hero-btn-bg: #236c2b; /* dark green background */
+    --hero-btn-bg: var(--mscp-hero-btn); /* platform color, set in custom.css */
     --hero-btn-color: #fff; /* lighter text for light mode */
 }
 :root[data-theme='dark'] {
-    --hero-btn-bg: #236c2b; /* dark green background */
+    --hero-btn-bg: var(--mscp-hero-btn); /* platform color, set in custom.css */
     --hero-btn-color: #fff; /* lighter text for dark mode */
 }
 
@@ -82,7 +87,7 @@
 :root:not([data-theme='dark']) .hero .sl-link-button.minimal:hover {
     text-shadow:
         0 0 8px #fff,
-        0 0 16px #7ed957;
+        0 0 16px var(--mscp-hero-glow);
 }
 
 /* Custom button color for primary and secondary hero buttons */

@@ -1,0 +1,215 @@
+---
+// Custom theme picker. Two icon buttons in place of Starlight's dropdown:
+//  - Theme: System, Light, Dark (System is the default)
+//  - Platform color: macOS, iOS/iPadOS, visionOS (colors are in custom.css)
+// Both choices are saved in the browser.
+import { Icon } from '@astrojs/starlight/components';
+---
+
+<mscp-appearance class="sl-flex">
+	<button type="button" class="theme-toggle" aria-label="Change theme">
+		<Icon name="laptop" class="mscp-icon-auto" />
+		<Icon name="sun" class="mscp-icon-light" />
+		<Icon name="moon" class="mscp-icon-dark" />
+	</button>
+	<button type="button" class="platform-toggle" aria-label="Change platform colors">
+		<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+			<path
+				d="M12 2.25 20 5v6.2c0 4.6-3.1 8.3-8 10.55C7.1 19.5 4 15.8 4 11.2V5Z"
+				fill="var(--mscp-brand)"
+				stroke="currentColor"
+				stroke-width="1.5"
+				stroke-linejoin="round"></path>
+		</svg>
+	</button>
+	<span class="choice-name" role="status"></span>
+</mscp-appearance>
+
+<style>
+	mscp-appearance {
+		position: relative;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border: 0;
+		border-radius: 0.5rem;
+		padding: 0;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font-size: 1.125rem;
+		cursor: pointer;
+		transition:
+			color 0.2s ease,
+			background-color 0.2s ease;
+	}
+	button:hover {
+		color: var(--sl-color-white);
+		background-color: var(--mscp-hover-bg);
+	}
+
+	/* Show the icon for the chosen theme */
+	:global(:root[data-theme-choice='light']) :global(.mscp-icon-auto),
+	:global(:root[data-theme-choice='dark']) :global(.mscp-icon-auto),
+	:global(:root:not([data-theme-choice='light'])) :global(.mscp-icon-light),
+	:global(:root:not([data-theme-choice='dark'])) :global(.mscp-icon-dark) {
+		display: none;
+	}
+
+	.platform-toggle svg path {
+		transition: fill 0.25s ease;
+	}
+
+	/* Name shown for a moment after a click */
+	.choice-name {
+		position: absolute;
+		top: calc(100% + 0.5rem);
+		inset-inline-end: 0;
+		z-index: 1;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.375rem;
+		padding: 0.2rem 0.6rem;
+		background-color: var(--sl-color-bg);
+		box-shadow: var(--sl-shadow-md);
+		color: var(--sl-color-white);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transform: translateY(-0.25rem);
+		transition:
+			opacity 0.2s ease,
+			transform 0.2s ease;
+	}
+	.choice-name.show {
+		opacity: 1;
+		transform: none;
+	}
+	/* In the mobile menu, show it above the buttons */
+	:global(.mobile-preferences) .choice-name {
+		top: auto;
+		bottom: calc(100% + 0.5rem);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		button,
+		.platform-toggle svg path,
+		.choice-name {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	type Theme = 'auto' | 'light' | 'dark';
+	type Platform = 'macos' | 'ios' | 'visionos';
+
+	const themeKey = 'starlight-theme';
+	const platformKey = 'mscp-platform';
+	const themes: Theme[] = ['auto', 'light', 'dark'];
+	const themeNames: Record<Theme, string> = { auto: 'System', light: 'Light', dark: 'Dark' };
+	const platforms: Platform[] = ['macos', 'ios', 'visionos'];
+	const platformNames: Record<Platform, string> = {
+		macos: 'macOS',
+		ios: 'iOS/iPadOS',
+		visionos: 'visionOS',
+	};
+	const root = document.documentElement;
+
+	const load = (key: string) => {
+		try {
+			return localStorage.getItem(key);
+		} catch {
+			return null;
+		}
+	};
+	const store = (key: string, value: string) => {
+		try {
+			localStorage.setItem(key, value);
+		} catch {
+			// Saving can fail if storage is blocked. The choice then lasts for this page only.
+		}
+	};
+	const next = <T,>(list: T[], current: T): T => list[(list.indexOf(current) + 1) % list.length]!;
+
+	/** The saved theme. Empty means System. */
+	const currentTheme = (): Theme => {
+		const theme = load(themeKey);
+		return theme === 'light' || theme === 'dark' ? theme : 'auto';
+	};
+	const currentPlatform = (): Platform =>
+		platforms.find((p) => p === root.dataset.platform) ?? 'macos';
+
+	/** Apply a theme. System follows the device. */
+	function applyTheme(theme: Theme) {
+		const systemTheme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+		root.dataset.theme = theme === 'auto' ? systemTheme : theme;
+		root.dataset.themeChoice = theme;
+	}
+
+	/** Update the button labels. */
+	function updateLabels() {
+		const theme = currentTheme();
+		const platform = currentPlatform();
+		const themeLabel = `${themeNames[theme]} theme. Switch to ${themeNames[next(themes, theme)]}`;
+		const platformLabel = `${platformNames[platform]} colors. Switch to ${platformNames[next(platforms, platform)]}`;
+		document.querySelectorAll('mscp-appearance').forEach((el) => {
+			const themeButton = el.querySelector('.theme-toggle');
+			const platformButton = el.querySelector('.platform-toggle');
+			themeButton?.setAttribute('aria-label', themeLabel);
+			themeButton?.setAttribute('title', themeLabel);
+			platformButton?.setAttribute('aria-label', platformLabel);
+			platformButton?.setAttribute('title', platformLabel);
+		});
+	}
+
+	// On System, follow the device when it changes.
+	matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+		if (currentTheme() === 'auto') applyTheme('auto');
+	});
+
+	class MscpAppearance extends HTMLElement {
+		#hideName: ReturnType<typeof setTimeout> | undefined;
+
+		constructor() {
+			super();
+			applyTheme(currentTheme());
+			root.dataset.platform = currentPlatform();
+			updateLabels();
+
+			this.querySelector('.theme-toggle')?.addEventListener('click', () => {
+				const theme = next(themes, currentTheme());
+				store(themeKey, theme === 'auto' ? '' : theme);
+				applyTheme(theme);
+				updateLabels();
+				this.showName(themeNames[theme]);
+			});
+
+			this.querySelector('.platform-toggle')?.addEventListener('click', () => {
+				const platform = next(platforms, currentPlatform());
+				root.dataset.platform = platform;
+				store(platformKey, platform);
+				updateLabels();
+				this.showName(platformNames[platform]);
+			});
+		}
+
+		/** Show the name of what was just picked. */
+		showName(name: string) {
+			const label = this.querySelector('.choice-name');
+			if (!label) return;
+			label.textContent = name;
+			label.classList.add('show');
+			clearTimeout(this.#hideName);
+			this.#hideName = setTimeout(() => label.classList.remove('show'), 1600);
+		}
+	}
+	customElements.define('mscp-appearance', MscpAppearance);
+</script>

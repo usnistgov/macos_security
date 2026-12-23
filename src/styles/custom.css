@@ -10,17 +10,120 @@
 }
 
 /* ---------------------------------------------------------------------- */
+/* Platform color schemes */
+/* The shield button in the header picks the platform. macOS is the default. */
+/* ---------------------------------------------------------------------- */
+:root {
+  --mscp-brand: #296336;
+  --mscp-logo-glow: #6ab549; /* glow behind the header logo on hover */
+  --mscp-hero-glow: #7ed957; /* glow behind the home page logo */
+  --mscp-hero-btn: #236c2b; /* home page buttons */
+}
+
+:root[data-theme='dark'] {
+  --mscp-hero-glow: #236c2b;
+}
+
+/* iOS/iPadOS: indigo */
+:root[data-platform='ios'] {
+  --mscp-brand: #5856d6;
+  --mscp-logo-glow: #8e8cff;
+  --mscp-hero-glow: #8e8cff;
+  --mscp-hero-btn: #5856d6;
+  --sl-color-accent-low: #e2e1fa;
+  --sl-color-accent: #5856d6;
+  --sl-color-accent-high: #2e2c8c;
+}
+
+:root[data-theme='dark'][data-platform='ios'] {
+  --mscp-hero-glow: #4543c4;
+  --sl-color-accent-low: #1f1e57;
+  --sl-color-accent: #5856d6;
+  --sl-color-accent-high: #a09eff !important;
+}
+
+/* visionOS: pink */
+:root[data-platform='visionos'] {
+  --mscp-brand: #ff2d55;
+  --mscp-logo-glow: #ff5c7c;
+  --mscp-hero-glow: #ff7a95;
+  --mscp-hero-btn: #d81b45;
+  --sl-color-accent-low: #ffe1e7;
+  --sl-color-accent: #d81b45; /* darker pink so white text is readable */
+  --sl-color-accent-high: #8f0f2c;
+}
+
+:root[data-theme='dark'][data-platform='visionos'] {
+  --mscp-hero-glow: #c21f43;
+  --sl-color-accent-low: #57101f;
+  --sl-color-accent: #ff2d55;
+  --sl-color-accent-high: #ff6b88 !important;
+}
+
+/* Show the logo that matches the platform */
+[data-logo='ios'],
+[data-logo='visionos'] {
+  display: none;
+}
+
+:root[data-platform='ios'] [data-logo='macos'],
+:root[data-platform='visionos'] [data-logo='macos'] {
+  display: none;
+}
+
+:root[data-platform='ios'] [data-logo='ios'],
+:root[data-platform='visionos'] [data-logo='visionos'] {
+  display: inline;
+}
+
+/* Top bar and left sidebar are a shade off the page background.
+   --mscp-hover-bg is the hover color for header links and buttons. */
+:root {
+  --sl-color-bg-nav: var(--sl-color-gray-7);
+  --sl-color-bg-sidebar: var(--sl-color-gray-7);
+  --mscp-hover-bg: var(--sl-color-gray-6);
+}
+
+:root[data-theme='dark'] {
+  --sl-color-bg-nav: color-mix(in srgb, var(--sl-color-gray-6) 55%, var(--sl-color-black));
+  --sl-color-bg-sidebar: var(--sl-color-bg-nav);
+  --sl-color-hairline-shade: var(--sl-color-hairline);
+  --mscp-hover-bg: var(--sl-color-gray-5);
+}
+
+/* ---------------------------------------------------------------------- */
 /* This section contains custom styles for the NIST Header */
 /* ---------------------------------------------------------------------- */
 
-/* NIST header styles */
-#nistheadergoeshere {
+/* Height of the NIST banner. The header and sidebars sit this far down. */
+:root {
+  --mscp-nist-bar-height: 45px;
+}
+
+/* NIST banner. The placeholder is the copy built into the page (see PageFrame.astro) */
+#nistheadergoeshere,
+.nist-header-placeholder {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
   width: 100%;
+}
+
+/* No underline on the NIST logo link (it showed as a small line next to the logo) */
+.nist-header__logo-link {
+  text-decoration: none;
+}
+
+/* Hide the built-in copy once the live NIST banner loads */
+#nistheadergoeshere:not(:empty) ~ .nist-header-placeholder {
+  display: none;
+}
+
+/* Hide the empty footer element the NIST script adds */
+#nistfootergoeshere:empty {
+  display: none;
 }
 
 /* NIST footer styles */
@@ -30,10 +133,23 @@
   margin-top: 50px;
 }
 
+/* Keep the NIST footer logo on screen on small phones */
+#nistfootergoeshere img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Start the NIST footer after the left sidebar, so the sidebar does not cover it */
+@media (min-width: 50rem) {
+  :root[data-has-sidebar] #nistfootergoeshere {
+    margin-inline-start: var(--sl-sidebar-width);
+  }
+}
+
 /* Custom header styles */
 .header {
   /* position: fixed; — intentionally disabled */
-  top: 40px;
+  top: var(--mscp-nist-bar-height);
   left: 0;
   width: 100%;
 }
@@ -46,26 +162,30 @@
   width: unset !important;
 }
 
-/* Sidebar content - push down to avoid overlap with header */
-.sidebar-content,
+/* Left sidebar - start below the header and the NIST banner */
+#starlight__sidebar {
+  inset-block-start: calc(var(--sl-nav-height) + var(--mscp-nist-bar-height));
+}
+
+/* Right sidebar content - push down to avoid overlap with header */
 .right-sidebar-content,
 .right-sidebar-panel {
-  margin-top: 45px;
+  margin-top: calc(var(--mscp-nist-bar-height) + 5px);
 }
 
 /* Bring down the mobile TOC summary */
 #starlight__on-this-page--mobile {
-  margin-top: 40px;
+  margin-top: var(--mscp-nist-bar-height);
 }
 
 /* Bring the body down to avoid overlap with header */
 body {
-  margin-top: 30px;
+  margin-top: 35px;
 }
 
 /* If sl-banner is present, increase body margin-top */
 body:has(.sl-banner) {
-  margin-top: 40px;
+  margin-top: 45px;
 }
 
 /* Add extra scroll offset when clicking anchor links */
@@ -77,37 +197,110 @@ sl-anchor-link,
 .sl-heading-wrapper h4,
 .sl-heading-wrapper h5,
 .sl-heading-wrapper h6 {
-  scroll-margin-top: 30px;
+  scroll-margin-top: 35px;
 }
 
 /* Only Apply the following style when in mobile view */
 @media (max-width: 50rem) {
-  @layer starlight.core {
-    starlight-menu-button > button {
-      position: fixed;
-      /* Only adjust vertical position, do not change size */
-      top: calc((var(--sl-nav-height) - var(--sl-menu-button-size)) / 2 + 40px);
-      inset-inline-end: var(--sl-nav-pad-x);
-      z-index: var(--sl-z-index-navbar);
-    }
+  /* Move the mobile menu button down so the NIST banner does not cover it */
+  .sl-menu-button {
+    top: calc((var(--sl-nav-height) - var(--sl-menu-button-size)) / 2 + var(--mscp-nist-bar-height));
+  }
+
+}
+/* ---------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
+
+/* Site title - on hover the logo tilts and a glow grows behind it */
+.site-title {
+  gap: 0.65rem;
+  border-radius: 0.5rem;
+  transition: color 0.25s ease;
+}
+
+.site-title .logo-wrap {
+  position: relative;
+  display: flex;
+  isolation: isolate;
+  transform-origin: 50% 60%;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The glow is its own layer in the shape of the logo. --mscp-logo-outline is a soft
+   outline of the shield, set in SiteTitle.astro. It only fades in, so it starts as
+   soon as the hover does */
+.site-title .logo-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  z-index: -1;
+  background: color-mix(in srgb, var(--mscp-logo-glow) 75%, transparent);
+  -webkit-mask: var(--mscp-logo-outline) center / 100% 100% no-repeat;
+  mask: var(--mscp-logo-outline) center / 100% 100% no-repeat;
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.25s ease-out,
+    transform 0.3s ease-out;
+  pointer-events: none;
+}
+
+.site-title:hover,
+.site-title:focus-visible {
+  color: var(--sl-color-white);
+}
+
+.site-title:hover .logo-wrap,
+.site-title:focus-visible .logo-wrap {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+.site-title:hover .logo-wrap::before,
+.site-title:focus-visible .logo-wrap::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Quick press-in when clicked */
+.site-title:active .logo-wrap {
+  transform: rotate(-6deg) scale(0.98);
+  transition-duration: 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-title .logo-wrap,
+  .site-title .logo-wrap::before {
+    transition: opacity 0.25s ease-out;
+  }
+
+  .site-title:hover .logo-wrap,
+  .site-title:focus-visible .logo-wrap,
+  .site-title:active .logo-wrap,
+  .site-title:hover .logo-wrap::before,
+  .site-title:focus-visible .logo-wrap::before {
+    transform: none;
   }
 }
-/* ---------------------------------------------------------------------- */
-/* ---------------------------------------------------------------------- */
 
-/* Site title transition and hover effect */
-.site-title {
-  transition: transform 0.2s ease, color 0.2s ease;
+/* GitHub and Slack icons - same size and hover as the theme buttons */
+.social-icons {
+  gap: 0.25rem;
 }
 
-.site-title:hover {
-  color: #6ab549; /* dark for light mode */
-  cursor: pointer;
-  transform: translateY(-4px);
+.social-icons > a {
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  border-radius: 0.5rem;
+  padding: 0;
+  font-size: 1.125rem;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-:root[data-theme='dark'] .site-title:hover {
-  color: rgb(49, 100, 49); /* light for dark mode */
+.social-icons > a:hover {
+  background-color: var(--mscp-hover-bg);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -120,19 +313,19 @@ sl-anchor-link,
 
 @keyframes mscp2-glow {
   0%, 100% {
-    box-shadow: 0 0 6px rgba(49, 100, 49, 0.2), 0 0 0 1px rgba(49, 100, 49, 0.15);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--sl-color-accent) 20%, transparent), 0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 15%, transparent);
   }
   50% {
-    box-shadow: 0 0 22px rgba(49, 100, 49, 0.45), 0 0 0 1px rgba(49, 100, 49, 0.4);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--sl-color-accent) 45%, transparent), 0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 40%, transparent);
   }
 }
 
 @keyframes mscp2-glow-dark {
   0%, 100% {
-    box-shadow: 0 0 8px rgba(106, 181, 73, 0.2), 0 0 0 1px rgba(106, 181, 73, 0.15);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--sl-color-accent-high) 20%, transparent), 0 0 0 1px color-mix(in srgb, var(--sl-color-accent-high) 15%, transparent);
   }
   50% {
-    box-shadow: 0 0 28px rgba(106, 181, 73, 0.5), 0 0 0 1px rgba(106, 181, 73, 0.45);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--sl-color-accent-high) 50%, transparent), 0 0 0 1px color-mix(in srgb, var(--sl-color-accent-high) 45%, transparent);
   }
 }
 
@@ -140,7 +333,7 @@ sl-anchor-link,
   border-radius: 8px;
   padding: 1em 1.25em;
   margin: 1em 0;
-  border: 1px solid rgba(49, 100, 49, 0.25);
+  border: 1px solid color-mix(in srgb, var(--sl-color-accent) 25%, transparent);
   background: transparent;
   color: var(--sl-color-text, #333);
   animation: mscp2-glow 3s ease-in-out infinite;
@@ -148,16 +341,16 @@ sl-anchor-link,
 
 .mscp2-promo:hover {
   animation-play-state: paused;
-  box-shadow: 0 0 30px rgba(49, 100, 49, 0.5), 0 0 0 1px rgba(49, 100, 49, 0.5);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--sl-color-accent) 50%, transparent), 0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 50%, transparent);
 }
 
 [data-theme="dark"] .mscp2-promo {
-  border-color: rgba(106, 181, 73, 0.25);
+  border-color: color-mix(in srgb, var(--sl-color-accent-high) 25%, transparent);
   animation-name: mscp2-glow-dark;
 }
 
 [data-theme="dark"] .mscp2-promo:hover {
-  box-shadow: 0 0 30px rgba(106, 181, 73, 0.55), 0 0 0 1px rgba(106, 181, 73, 0.5);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--sl-color-accent-high) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--sl-color-accent-high) 50%, transparent);
 }
 
 .mscp2-promo-header {
@@ -213,6 +406,11 @@ sl-anchor-link,
   color: var(--sl-color-accent-high);
 }
 
+/* Use the platform color for the label in light mode */
+[data-theme="light"] .mscp2-promo-eyebrow {
+  color: var(--sl-color-accent);
+}
+
 .mscp2-promo-desc {
   display: block;
   width: 100%;
@@ -243,6 +441,11 @@ sl-anchor-link,
   .mscp2-promo-features {
     grid-template-columns: 1fr;
   }
+}
+
+/* Keep both columns of the list lined up */
+.mscp2-promo-features li {
+  margin: 0;
 }
 
 .mscp2-promo-features li::before {
