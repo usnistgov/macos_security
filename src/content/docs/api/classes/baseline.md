@@ -125,6 +125,12 @@ per-file basis.
 
 - **`Baseline`** — A fully populated baseline with all profiles and rules resolved. Profiles whose section file cannot be found are skipped with a warning.
 
+**Raises**
+
+- **`KeyError`** — If the file has no `platform` key.
+- **`TypeError`** — If `authors` is a plain string, as in legacy baselines (see `LegacyBaseline`).
+- **`ValueError`** — If an author entry lacks `name` or `organization` (a `pydantic.ValidationError`), or if the platform `os` or `version` is not a known one (raised when the rules of a profile are loaded).
+
 ##### create_new
 
 ```python
@@ -157,7 +163,7 @@ when present), loads section descriptions from
 - **`rules`** *(list[Macsecurityrule])* — Rules to include.
 - **`baseline_name`** *(str | None)* — Short identifier folded into the synthesized title/description if those aren't supplied.
 - **`authors`** *(list[Author])* — Authors attributed to the baseline.
-- **`full_title`** *(str)* — Long-form title prepended to the synthesized `title` and `description` when set.
+- **`full_title`** *(str)* — Text inserted directly before `baseline_name`, with no separator, in the synthesized `title` and `description` when set.
 - **`benchmark`** *(str)* — Benchmark identifier (e.g. `"recommended"`); stored as `parent_values` and used to extend the synthesized description when equal to `"recommended"`.
 - **`os_type`** *(str)* — Operating-system family (e.g. `"macOS"`).
 - **`os_version`** *(float)* — Operating-system version (e.g. `15.0`).
@@ -203,7 +209,9 @@ The serialized document orders top-level keys as `title`,
 `description`, `authors`, `parent_values`, `platform`,
 `profile` (any other keys are dropped), and orders profiles by
 `_PROFILE_ORDER` (unknown sections sort to the end). Within each
-profile, `rules` is reduced to a sorted list of rule IDs.
+profile, `rules` is reduced to a sorted list of rule IDs and
+`description` is removed. Fields whose value is `None` (such
+as an author's `organization`) are omitted.
 
 **Args**
 

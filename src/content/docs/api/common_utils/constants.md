@@ -1,6 +1,6 @@
 ---
 title: mscp.common_utils.constants
-description: "Top-level string and platform-list constants used across mSCP."
+description: "Top-level string, platform-list, and platform-map constants used across mSCP."
 sidebar:
   order: 1
   label: constants
@@ -8,7 +8,7 @@ sidebar:
 
 <div class="api-source not-content"><div class="api-source-file"><span class="api-source-label">Source</span><code class="api-source-path"><span>src/mscp/common_utils/</span><strong>constants.py</strong></code></div><a class="api-source-link" href="https://github.com/usnistgov/macos_security/blob/main/src/mscp/common_utils/constants.py">View on GitHub</a></div>
 
-Top-level string and platform-list constants used across mSCP.
+Top-level string, platform-list, and platform-map constants used across mSCP.
 
 
 ## Constants
@@ -35,7 +35,7 @@ Apple platforms mSCP targets.
 NIX_OS = ['macos', 'ubuntu', 'redhat']
 ```
 
-Subset of `APPLE_OS` whose tooling expects POSIX-style commands.
+Platforms whose tooling expects POSIX-style commands.
 
 ### PLATFORM_MAP
 

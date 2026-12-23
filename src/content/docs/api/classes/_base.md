@@ -12,8 +12,9 @@ tableOfContents:
 
 Shared Pydantic base class with dict-style accessors.
 
-A single definition consumed by both `baseline` and `macsecurityrule` to
-avoid duplication and keep behavior consistent.
+A single definition consumed by the rule models (`macsecurityrule`,
+`mobileconfig`, `references`, `enforcement_info`, and `odv`) to avoid
+duplication and keep behavior consistent.
 
 
 ## Re-exports (`__all__`)
@@ -34,8 +35,10 @@ Adds `get` plus `__getitem__` / `__setitem__` so subclasses can be
 treated either as Pydantic models or as plain dict-like objects.
 Item access delegates to `getattr` / `setattr`, so any attribute
 that exists on the instance (declared field or dynamic) is reachable.
-Unknown keys raise `KeyError` rather than silently creating new
-attributes.
+Reading an unknown key raises `KeyError`. Writing a key that is not
+a declared field is left to Pydantic, which raises `ValueError`
+unless the model allows extra fields (`extra="allow"`) or the key
+starts with an underscore; in those cases the value is stored.
 
 
 #### Methods

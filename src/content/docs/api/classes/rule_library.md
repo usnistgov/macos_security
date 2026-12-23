@@ -14,7 +14,9 @@ Collection class for Macsecurityrule objects.
 
 Provides `RuleLibrary`, an ordered, indexed container that supports
 lookup by rule ID, positional access, and filtering by tag, mechanism,
-and OS with method chaining.
+and OS with method chaining. It also provides mutation methods for tags,
+NIST controls, and benchmarks that update the rules in memory and patch
+their source YAML files on disk.
 
 
 ## Classes
@@ -29,10 +31,12 @@ An ordered, indexed collection of `Macsecurityrule` objects.
 
 Maintains both a list (for ordered iteration and positional access)
 and a dict keyed by `rule_id` mapping to a list of rules. When the
-library spans multiple platforms the same `rule_id` may appear once
-per platform. String-key access via `__getitem__` and `get` raises
-`KeyError` in that case — call `by_platform` or `by_os` first to
-narrow to a single platform.
+library spans multiple platforms or OS versions the same `rule_id`
+may appear once per platform and version. String-key access via
+`__getitem__` and `get` raises `KeyError` in that case — narrow
+the library first with `by_platform` and `by_os` (for example
+`by_platform("macos").by_os(os_version=15.0)`) so that each ID
+matches a single rule.
 
 Construct directly from a list of rules, or use `from_rules_dir`
 to load every supported platform at once.
@@ -50,6 +54,12 @@ to load every supported platform at once.
 __init__(rules: list[Macsecurityrule]) -> None
 ```
 
+Build the library, index its rules by ID, and collect benchmark names.
+
+**Args**
+
+- **`rules`** *(list[Macsecurityrule])* — Initial rules to populate the library with. The list is copied.
+
 
 #### Class Methods
 
@@ -64,8 +74,8 @@ Load all rules for every supported platform and OS version.
 Reads the platform/version matrix from the bundled
 `mscp-data.yaml` (via `mscp_data`) and calls
 `Macsecurityrule.collect_platform_rules` once per combination. Use
-`by_platform` or `by_os` to narrow the result to a specific
-platform.
+`by_platform` and `by_os` to narrow the result to a specific
+platform and OS version.
 
 **Returns**
 
@@ -96,8 +106,9 @@ get(
 
 Return the rule with the given `rule_id`, or `default` if absent.
 
-Raises `KeyError` if the ID matches rules from multiple platforms;
-call `by_platform` or `by_os` first in that case.
+Raises `KeyError` if the ID matches more than one rule (several
+platforms or OS versions); narrow the library with `by_platform`
+and `by_os` first in that case.
 
 **Args**
 
@@ -110,7 +121,7 @@ call `by_platform` or `by_os` first in that case.
 
 **Raises**
 
-- **`KeyError`** — If `rule_id` matches rules from multiple platforms.
+- **`KeyError`** — If `rule_id` matches more than one rule.
 
 ##### has_odv
 
@@ -120,8 +131,9 @@ has_odv() -> RuleLibrary
 
 Return a new library containing only rules that have an ODV.
 
-ODV (Organization Defined Value) rules require a value to be set
-by the deploying organization before enforcement.
+ODV (Organization Defined Value) rules contain a value that the
+deploying organization can override; a benchmark or recommended
+value is used otherwise.
 
 **Returns**
 
@@ -135,8 +147,8 @@ has_mobileconfig() -> RuleLibrary
 
 Return a new library containing only rules that have a mobileconfig payload.
 
-Rules with a mobileconfig payload are enforced via a configuration
-profile rather than a shell script or manual action.
+Rules with a mobileconfig payload can be enforced via a
+configuration profile rather than a shell script or manual action.
 
 **Returns**
 
@@ -197,8 +209,11 @@ by_mechanism(mechanism: str) -> RuleLibrary
 
 Return a new library containing only rules with the given enforcement mechanism.
 
-Valid values are `"Manual"`, `"Script"`, `"Configuration
-Profile"`, `"Inherent"`, `"Permanent"`, and `"N/A"`.
+Rules loaded by `Macsecurityrule.load_rules` have one of
+`"Manual"`, `"Script"`, `"Configuration Profile"`, or
+`"Declarative Device Management"`. The loader does not currently
+assign `"Inherent"`, `"Permanent"`, or `"N/A"`, so filtering
+on those values returns an empty library.
 
 **Args**
 
@@ -288,11 +303,17 @@ add_nist_control(control: str) -> RuleLibrary
 
 Add a NIST SP 800-53r5 control to every rule in this library and write each source file once.
 
-The control is inserted in sorted order within the `800-53r5:` list.
+In memory, the control is added in uppercase, and the list sorted,
+only when no existing entry matches after normalization. The source
+file is checked separately by exact text: unless its `800-53r5:`
+block list already holds the control in uppercase, the control is
+added and the whole list is rewritten in sorted order (so
+`"ac-03"` adds `- AC-03` to a file that lists `AC-3`). A file
+with no `800-53r5:` block list is left unchanged.
 
 **Args**
 
-- **`control`** *(str)* — Control identifier to add (e.g. `"AC-2"`). Normalized to uppercase with no leading zeros before comparison.
+- **`control`** *(str)* — Control identifier to add (e.g. `"AC-2"`). Stored in uppercase. The in-memory comparison also ignores leading zeros; the file comparison does not.
 
 **Returns**
 
@@ -306,9 +327,16 @@ remove_nist_control(control: str) -> RuleLibrary
 
 Remove a NIST SP 800-53r5 control from every rule in this library and write each source file once.
 
+In memory, entries are compared after normalization to uppercase
+with no leading zeros, and the list becomes `None` when its last
+entry is removed. In the source file, only `- {control}` list
+items indented six spaces that match `control` exactly as passed
+are removed, so `"ac-20"` updates the rule in memory but leaves a
+file that lists `AC-20` unchanged.
+
 **Args**
 
-- **`control`** *(str)* — Control identifier to remove (e.g. `"AC-20"`). Normalized to uppercase with no leading zeros before comparison.
+- **`control`** *(str)* — Control identifier to remove (e.g. `"AC-20"`). Must match the text in the source file exactly for the file to be changed.
 
 **Returns**
 
@@ -322,10 +350,18 @@ add_benchmark(name: str, severity: str | None=None) -> RuleLibrary
 
 Add a benchmark entry to every rule in this library and write each source file once.
 
-Appends `- name: {name}` (and optionally `severity: {severity}`) to
-every `benchmarks:` block that corresponds to a version present in
-this library. Entries are added only if the benchmark is not already
-present.
+A rule is skipped when its own platform/version entry already lists
+the benchmark in memory. Otherwise the benchmark is added to that
+entry in memory, and `- name: {name}` (and optionally
+`severity: {severity}`) is appended in the source file to every
+existing `benchmarks:` block under a version key equal to the
+rule's version. The file match is by version key only, so a block
+for the same version under another OS family is changed as well,
+without checking whether it already lists the benchmark. Every
+rule that is not skipped appends in this way, so if the library
+holds the same rule for two OS families that share a version, a
+block can get the entry twice. No `benchmarks:` block is
+created in the file for a version that lacks one.
 
 **Args**
 

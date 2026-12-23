@@ -88,16 +88,26 @@ validate_yaml_file(args: argparse.Namespace) -> None
 
 Validate every rule YAML against `schema/mscp_rule.json`.
 
-Loads the schema, then iterates either `args.rules_dir` (if set)
-or the default rules tree plus any custom rules. Prints / logs a
-line per file: `✅ VALID`, `❌ INVALID`, or `⚠️ ERROR`. Files
+Loads the schema, then iterates `config["rules_dir"]` (which the
+CLI sets from `--rules_dir`) plus any custom rules. Rules whose
+identifier (the `id` field, or the file name without its suffix)
+starts with `supplemental` are skipped. Prints / logs
+`✅ VALID` (one line per passing file, only with
+`all_validation`), `❌ INVALID` (one line per problem found),
+or `⚠️ ERROR` (when the schema validator itself raises; this is
+not counted as a failure). A file that cannot be loaded is not
+reported this way; its exception propagates. Files
 with duplicate rule identifiers are flagged with a warning. Also
 cross-checks `odv` keys against the benchmark names declared under
 `platforms` (see `validate_odv_benchmarks`).
 
 **Args**
 
-- **`args`** *(argparse.Namespace)* — Parsed CLI arguments. Reads `rules_dir` (override) and `all_validation` (when true, successful files are also printed).
+- **`args`** *(argparse.Namespace)* — Parsed CLI arguments. Reads `all_validation` (when true, successful files are also printed).
+
+**Raises**
+
+- **`SystemExit`** — With status 1 if any file fails validation.
 
 
 ### validate_rule_folder_structure
@@ -109,5 +119,19 @@ validate_rule_folder_structure(path_str: str) -> Path
 Argparse 'type' validator:
 - Ensures PATH exists and is a directory.
 - Ensures root contains only subdirectories (no files).
+- Ensures each subdir is named after a `Sectionmap` member (case-insensitive).
 - Ensures each subdir contains only YAML files and/or is empty.
-- Disallows nested directories under subfolders (can be toggled).
+- Disallows nested directories under subfolders.
+- Ignores entries whose names start with a dot, except directories in the root, which are checked like any other subdir.
+
+**Args**
+
+- **`path_str`** *(str)* — The path to the rules folder, as given on the command line.
+
+**Returns**
+
+- **`Path`** — The expanded, resolved path to the rules folder.
+
+**Raises**
+
+- **`argparse.ArgumentTypeError`** — If the path or its layout is not valid.

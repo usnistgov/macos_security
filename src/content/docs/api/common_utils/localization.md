@@ -27,10 +27,11 @@ setup_gettext_localization(language: str='en') -> None
 
 Configure gettext for localizations.
 
+Uses the "messages" domain and the locales directory set in
+`config["locales_dir"]`.
+
 **Args**
 
-- **`domain`** *(str)* — The localization domain (usually "messages")
-- **`localedir`** *(str)* — Path to the locales directory
 - **`language`** *(str)* — Language code (e.g., "de", "fr", "es")
 
 
@@ -105,8 +106,6 @@ Configure localization and register YAML constructors in one call.
 **Args**
 
 - **`language`** *(str, optional)* — Language code for localization (e.g., "de", "fr"). If None, uses current gettext config.
-- **`domain`** *(str)* — localization domain name. Defaults to "messages".
-- **`localedir`** *(str)* — Path to the locales directory. Defaults to the bundled data/locales.
 
 
 ### get_supported_languages
@@ -140,7 +139,7 @@ dict so callers can fall back to defaults rather than crash.
 **Args**
 
 - **`language`** *(str)* — Language subdirectory (e.g. `"en"`, `"de"`).
-- **`category`** *(str)* — YAML file stem within that directory; the `.yaml` suffix is appended automatically.
+- **`category`** *(str)* — YAML file stem within that directory; the `.yaml` suffix is set automatically, replacing any suffix already in the name.
 
 **Returns**
 

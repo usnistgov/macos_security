@@ -10,10 +10,15 @@ sidebar:
 
 Shared cross-cutting helpers used throughout mSCP.
 
-Re-exports the loguru logger (`logger`), file I/O helpers
-(create / open / remove for YAML, JSON, plist, CSV, text), the
-configuration model (`config`, `set_custom_dir`, `ensure_custom_dirs`,
-`search_paths`),
+Re-exports the loguru logger (`logger`) and its setup function
+(`set_logger`), file I/O helpers (`open_file`, `open_yaml`,
+`open_plist`, `open_csv`, `open_text`, `create_file`, `create_yaml`,
+`create_json`, `create_plist`, `create_csv`, `create_text`,
+`append_text`, `make_dir`, `remove_file`, `remove_dir`,
+`remove_dir_contents`), the configuration dict and its helpers
+(`config`, `CONFIG_PATH`, `set_custom_dir`, `ensure_custom_dirs`,
+`search_paths`), shared constants (`SCHEMA_PATH`, `APPLE_OS`, `NIX_OS`,
+`PLATFORM_MAP`), the customization loader (`collect_overrides`),
 input validation utilities (`sanitize_input`, `prompt_for_odv`,
 `validate_yaml_file`, `validate_rule_folder_structure`), localization
 helpers (`get_supported_languages`), version metadata accessors
@@ -27,9 +32,9 @@ runner (`run_command`), and the spinner decorator
 | Module | Description |
 | --- | --- |
 | [`config`](config/) | Project configuration loader. |
-| [`constants`](constants/) | Top-level string and platform-list constants used across mSCP. |
+| [`constants`](constants/) | Top-level string, platform-list, and platform-map constants used across mSCP. |
 | [`customization`](customization/) | Loader for per-rule customization YAML overrides. |
-| [`file_handling`](file_handling/) | Functions: `open_file`, `open_text`, `open_yaml`, `open_csv` and 13 more. Classes: `MyDumper`. |
+| [`file_handling`](file_handling/) | File and directory helpers shared across mSCP. |
 | [`localization`](localization/) | Localisation glue for `gettext` and YAML. |
 | [`logger_instance`](logger_instance/) | Singleton `loguru` logger used throughout mSCP. |
 | [`logging_config`](logging_config/) | `loguru` configuration for the mSCP CLI. |
@@ -49,7 +54,7 @@ runner (`run_command`), and the spinner decorator
 | [`create_csv`](file_handling/#create_csv) | `common_utils.file_handling` | Creates a CSV file at the specified file path with the given data. |
 | [`create_file`](file_handling/#create_file) | `common_utils.file_handling` | Attempts to create a file with error checking and logging. |
 | [`create_json`](file_handling/#create_json) | `common_utils.file_handling` | Creates a JSON file at the specified file path with the given data. |
-| [`create_plist`](file_handling/#create_plist) | `common_utils.file_handling` |  |
+| [`create_plist`](file_handling/#create_plist) | `common_utils.file_handling` | Creates a plist file at the specified file path with the given data. |
 | [`create_text`](file_handling/#create_text) | `common_utils.file_handling` | Write the supplied data to a file. |
 | [`create_yaml`](file_handling/#create_yaml) | `common_utils.file_handling` | Create YAML file. |
 | [`make_dir`](file_handling/#make_dir) | `common_utils.file_handling` | Creates a directory at the specified folder path if it does not already exist. |
@@ -75,7 +80,7 @@ runner (`run_command`), and the spinner decorator
 | [`CONFIG_PATH`](config/#config_path) | `common_utils.config` |  |
 | [`SCHEMA_PATH`](constants/#schema_path) | `common_utils.constants` | Repo-relative path to the rule JSON Schema used by `validate_yaml_file`. |
 | [`APPLE_OS`](constants/#apple_os) | `common_utils.constants` | Apple platforms mSCP targets. |
-| [`NIX_OS`](constants/#nix_os) | `common_utils.constants` | Subset of `APPLE_OS` whose tooling expects POSIX-style commands. |
+| [`NIX_OS`](constants/#nix_os) | `common_utils.constants` | Platforms whose tooling expects POSIX-style commands. |
 | [`PLATFORM_MAP`](constants/#platform_map) | `common_utils.constants` | Platform map for identifiers |
 | [`validate_yaml_file`](validate_rules/#validate_yaml_file) | `common_utils.validate_rules` | Validate every rule YAML against `schema/mscp_rule.json`. |
 | [`logger`](logger_instance/) | `common_utils.logger_instance` |  |

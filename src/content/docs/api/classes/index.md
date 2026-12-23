@@ -10,11 +10,16 @@ sidebar:
 
 Domain models for mSCP.
 
-Re-exports the public model classes used throughout mSCP:
+Re-exports the public model classes and helpers used throughout mSCP:
 
-- `Baseline`, `Profile`, `Author` — baseline document and its sections.
+- `Baseline`, `Profile`, `Author` — baseline document, its sections, and
+  its authors.
+- `LegacyBaseline`, `LegacyProfile` — parser and migrator for pre-2.0
+  baseline files and its profile sections.
 - `Macsecurityrule`, `Sectionmap` — security rule model and its section
   enumeration.
+- `resolve_enforcement_info` — function that resolves a rule's
+  enforcement info for one OS version.
 - `Payload` — configuration profile payload model.
 - `RuleLibrary` — ordered, indexed collection of `Macsecurityrule` objects.
 
@@ -24,7 +29,7 @@ Re-exports the public model classes used throughout mSCP:
 | Module | Description |
 | --- | --- |
 | [`baseline`](baseline/) | Baseline document model. |
-| [`enforcement_info`](enforcement_info/) | Classes: `ResultDef`, `ShellCheck`, `ShellFix`, `DefaultStateShell` and 1 more. |
+| [`enforcement_info`](enforcement_info/) | Enforcement models for a rule's check, fix, and default state. |
 | [`legacy_baseline`](legacy_baseline/) | Legacy baseline format support and migration to the current format. |
 | [`loguruformatter`](loguruformatter/) | Custom log formatting for `loguru`. |
 | [`macsecurityrule`](macsecurityrule/) | macOS security rule model. |
