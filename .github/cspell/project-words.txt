@@ -374,3 +374,5 @@ asmith
 mlkem
 tolower
 capsys
+mldsa
+sntrup
