@@ -57,7 +57,9 @@ platforms:
             ssh_setting=$(echo $ssh_config | /usr/bin/cut -d " " -f1)
             /usr/bin/grep -qEi "^$ssh_setting" "${include_dir}01-mscp-ssh.conf" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/" "${include_dir}01-mscp-ssh.conf" || echo "$ssh_config" >> "${include_dir}01-mscp-ssh.conf"
             for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-              config=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
+              user_home=$(/usr/bin/dscl . -read "/Users/$u" NFSHomeDirectory | /usr/bin/cut -d " " -f2-)
+              user_ssh_config="$user_home/.ssh/config"
+              config=$(/usr/bin/sudo -u "$u" /usr/bin/ssh -tt -Gv . 2>&1)
               configfiles=$(echo "$config" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
               configarray=( ${(f)configfiles} )
               if ! echo $config | /usr/bin/grep -q -i "$ssh_config" ; then
@@ -66,12 +68,15 @@ platforms:
                     continue
                   fi
 
-                  /usr/bin/sudo -u $u /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
+                  /usr/bin/sudo -u "$u" /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sudo -u "$u" /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
                   if [[ "$c" =~ ".ssh/config" ]]; then
-                    if /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
-                      old_file=$(cat ~$u/.ssh/config)
-                      echo "$ssh_config" > ~$u/.ssh/config
-                      echo "$old_file" >> ~$u/.ssh/config
+                    if /usr/bin/sudo -u "$u" /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
+                      if old_file=$(/usr/bin/sudo -u "$u" /bin/cat "$user_ssh_config"); then
+                        {
+                          echo "$ssh_config"
+                          echo "$old_file"
+                        } | /usr/bin/sudo -u "$u" /usr/bin/tee "$user_ssh_config" > /dev/null
+                      fi
                     fi
                   fi
                 done
@@ -91,7 +96,9 @@ platforms:
             ssh_setting=$(echo $ssh_config | /usr/bin/cut -d " " -f1)
             /usr/bin/grep -qEi "^$ssh_setting" "${include_dir}01-mscp-ssh.conf" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/" "${include_dir}01-mscp-ssh.conf" || echo "$ssh_config" >> "${include_dir}01-mscp-ssh.conf"
             for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-              config=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
+              user_home=$(/usr/bin/dscl . -read "/Users/$u" NFSHomeDirectory | /usr/bin/cut -d " " -f2-)
+              user_ssh_config="$user_home/.ssh/config"
+              config=$(/usr/bin/sudo -u "$u" /usr/bin/ssh -tt -Gv . 2>&1)
               configfiles=$(echo "$config" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
               configarray=( ${(f)configfiles} )
               if ! echo $config | /usr/bin/grep -q -i "$ssh_config" ; then
@@ -100,12 +107,15 @@ platforms:
                     continue
                   fi
 
-                  /usr/bin/sudo -u $u /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
+                  /usr/bin/sudo -u "$u" /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sudo -u "$u" /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
                   if [[ "$c" =~ ".ssh/config" ]]; then
-                    if /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
-                      old_file=$(cat ~$u/.ssh/config)
-                      echo "$ssh_config" > ~$u/.ssh/config
-                      echo "$old_file" >> ~$u/.ssh/config
+                    if /usr/bin/sudo -u "$u" /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
+                      if old_file=$(/usr/bin/sudo -u "$u" /bin/cat "$user_ssh_config"); then
+                        {
+                          echo "$ssh_config"
+                          echo "$old_file"
+                        } | /usr/bin/sudo -u "$u" /usr/bin/tee "$user_ssh_config" > /dev/null
+                      fi
                     fi
                   fi
                 done
@@ -134,7 +144,9 @@ platforms:
           ssh_setting=$(echo $ssh_config | /usr/bin/cut -d " " -f1)
           /usr/bin/grep -qEi "^$ssh_setting" "${include_dir}01-mscp-ssh.conf" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/" "${include_dir}01-mscp-ssh.conf" || echo "$ssh_config" >> "${include_dir}01-mscp-ssh.conf"
           for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
-            config=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
+            user_home=$(/usr/bin/dscl . -read "/Users/$u" NFSHomeDirectory | /usr/bin/cut -d " " -f2-)
+            user_ssh_config="$user_home/.ssh/config"
+            config=$(/usr/bin/sudo -u "$u" /usr/bin/ssh -tt -Gv . 2>&1)
             configfiles=$(echo "$config" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
             configarray=( ${(f)configfiles} )
             if ! echo $config | /usr/bin/grep -q -i "$ssh_config" ; then
@@ -143,12 +155,15 @@ platforms:
                   continue
                 fi
 
-                /usr/bin/sudo -u $u /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
+                /usr/bin/sudo -u "$u" /usr/bin/grep -qEi "^$ssh_setting" "$c" && /usr/bin/sudo -u "$u" /usr/bin/sed -i "" "s/^$ssh_setting.*/${ssh_config}/I" "$c"
                 if [[ "$c" =~ ".ssh/config" ]]; then
-                  if /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
-                    old_file=$(cat ~$u/.ssh/config)
-                    echo "$ssh_config" > ~$u/.ssh/config
-                    echo "$old_file" >> ~$u/.ssh/config
+                  if /usr/bin/sudo -u "$u" /usr/bin/grep -qEi "$ssh_setting" "$c" 2> /dev/null; then
+                    if old_file=$(/usr/bin/sudo -u "$u" /bin/cat "$user_ssh_config"); then
+                      {
+                        echo "$ssh_config"
+                        echo "$old_file"
+                      } | /usr/bin/sudo -u "$u" /usr/bin/tee "$user_ssh_config" > /dev/null
+                    fi
                   fi
                 fi
               done
