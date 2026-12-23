@@ -1,0 +1,49 @@
+---
+// Custom site title. Starlight's default, with a logo for each platform color.
+// custom.css shows the one that matches.
+import { Image } from 'astro:assets';
+import logoMacos from '../assets/logo.png';
+import logoIos from '../assets/logo-ios.png';
+import logoVisionos from '../assets/logo-visionos.png';
+// Soft outline of the shield, used by custom.css for the hover glow.
+import logoGlow from '../assets/logo-glow.webp';
+
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+const logos = [
+	{ platform: 'macos', src: logoMacos },
+	{ platform: 'ios', src: logoIos },
+	{ platform: 'visionos', src: logoVisionos },
+];
+---
+
+<a href={siteTitleHref} class="site-title sl-flex">
+	<div class="logo-wrap" style={`--mscp-logo-outline: url(${logoGlow.src})`}>
+		{logos.map((logo) => <Image src={logo.src} alt="" height={96} loading="eager" data-logo={logo.platform} />)}
+	</div>
+	<span translate="no">{siteTitle}</span>
+</a>
+
+<style>
+	@layer starlight.core {
+		.site-title {
+			align-items: center;
+			gap: var(--sl-nav-gap);
+			font-size: var(--sl-text-h4);
+			font-weight: 600;
+			color: var(--sl-color-text-accent);
+			text-decoration: none;
+			white-space: nowrap;
+			min-width: 0;
+		}
+		span {
+			overflow: hidden;
+		}
+		img {
+			height: calc(var(--sl-nav-height) - 2 * var(--sl-nav-pad-y));
+			width: auto;
+			max-width: 100%;
+			object-fit: contain;
+			object-position: 0 50%;
+		}
+	}
+</style>

@@ -1,0 +1,65 @@
+---
+// A card with a project shield in place of an icon. Used on Getting Started.
+//   logo="current": the mSCP 2.0 shield (follows the platform color)
+//   logo="legacy":  the mSCP 1.0 shield
+import { Image } from 'astro:assets';
+import logoMacos from '../assets/logo.png';
+import logoIos from '../assets/logo-ios.png';
+import logoVisionos from '../assets/logo-visionos.png';
+import logoLegacy from '../assets/logo-legacy.png';
+
+interface Props {
+	title: string;
+	logo: 'current' | 'legacy';
+}
+
+const { title, logo } = Astro.props;
+const logos =
+	logo === 'legacy'
+		? [{ src: logoLegacy }]
+		: [
+				{ platform: 'macos', src: logoMacos },
+				{ platform: 'ios', src: logoIos },
+				{ platform: 'visionos', src: logoVisionos },
+			];
+---
+
+<article class="card sl-flex">
+	<p class="title sl-flex">
+		{logos.map((l) => <Image src={l.src} alt="" height={144} class="logo" data-logo={l.platform} />)}
+		<span>{title}</span>
+	</p>
+	<div class="body"><slot /></div>
+</article>
+
+<style>
+	/* Same layout as Starlight's Card. */
+	@layer starlight.components {
+		.card {
+			border: 1px solid var(--sl-color-gray-5);
+			background-color: var(--sl-color-black);
+			padding: clamp(1rem, calc(0.125rem + 3vw), 2.5rem);
+			flex-direction: column;
+			gap: clamp(0.5rem, calc(0.125rem + 1vw), 1rem);
+		}
+		.title {
+			font-weight: 600;
+			font-size: var(--sl-text-h4);
+			color: var(--sl-color-white);
+			line-height: var(--sl-line-height-headings);
+			gap: 1rem;
+			align-items: center;
+		}
+		.logo {
+			flex-shrink: 0;
+			width: auto;
+			height: 2.75rem;
+			/* No extra space above the logo */
+			margin: 0;
+		}
+		.card .body {
+			margin: 0;
+			font-size: clamp(var(--sl-text-sm), calc(0.5rem + 1vw), var(--sl-text-body));
+		}
+	}
+</style>
