@@ -30,21 +30,23 @@ function_filter(record)
 `loguru` filter limiting output to a developer-selected module.
 
 Reads the `MSCP_DEV_FILTER` environment variable; when set, only
-records whose module name (lowercased) contains the substring pass
-through. When unset, the empty string is "in" every module name, so
-nothing is filtered.
+records whose module name (the source file name without `.py`,
+lowercased) contains the substring pass through. The value itself
+is not lowercased. When unset, the empty string is "in" every
+module name, so nothing is filtered by module. Records at the
+`SUCCESS` level are always suppressed.
 
 Example::
 
-export MSCP_DEV_FILTER=guidance_support
+export MSCP_DEV_FILTER=guidance
 
 **Args**
 
-- **`record`** — A `loguru` record dict, of which only `module` is read.
+- **`record`** — A `loguru` record dict, of which only `level` and `module` are read.
 
 **Returns**
 
-- **`bool`** — `True` if this record should be emitted to the configured sinks, `False` to suppress it.
+- **`bool`** — `True` if this record should be emitted to the sink the filter is attached to (the stderr sink set up by `set_logger`), `False` to suppress it.
 
 
 ### set_logger
@@ -62,14 +64,19 @@ flag so other modules (e.g. `spinner_utils`) can adapt their UI.
 
 The stderr level mapping is:
 
-- `verbosity == 0` (default): `ERROR`
+- `verbosity == 0` (default) without `debug`: `ERROR`
 - `verbosity == 1` (`-v`): `WARNING`
 - `verbosity == 2` (`-vv`): `INFO`
-- `verbosity > 2` or `debug=True`: `DEBUG`
+- `verbosity > 2`: `DEBUG`
+- `debug=True`: `DEBUG`, unless `verbosity` is 1 or 2, which
+  keep `WARNING` / `INFO`
+
+The file sink logs at `DEBUG` when `debug=True` or
+`verbosity > 2`, otherwise at `INFO`.
 
 **Args**
 
-- **`debug`** *(bool)* — If true, force the stderr sink to `DEBUG` level regardless of `verbosity`. Defaults to `False`.
+- **`debug`** *(bool)* — If true, set the file sink to `DEBUG` level, and the stderr sink as well unless `verbosity` is 1 or 2. Defaults to `False`.
 - **`verbosity`** *(int)* — Verbosity level from the `-v` flag. Defaults to `0` (errors only).
 
 **Returns**

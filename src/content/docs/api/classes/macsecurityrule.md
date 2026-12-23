@@ -14,7 +14,8 @@ macOS security rule model.
 
 Defines `Macsecurityrule`, the top-level model for an mSCP rule, plus the
 `Sectionmap` enum that maps rule directories to their canonical section
-filenames.
+filenames, and the `deep_merge` and `resolve_enforcement_info` helper
+functions.
 
 
 ## Classes
@@ -27,10 +28,11 @@ class Sectionmap(StrEnum)
 
 Mapping from rule directory names to canonical section filenames.
 
-Each member corresponds to one of the per-section YAML files under
-`config["sections_dir"]`. The string value is the stem of that file
-(e.g. `"auditing"` → `auditing.yaml`). Members are looked up from
-folder names like `Sectionmap[folder.upper()]` during rule collection.
+Each member's string value is the stem of a per-section YAML file under
+`config["sections_dir"]` (e.g. `"auditing"` → `auditing.yaml`),
+except `SRG`, for which no section file is shipped. `SETTINGS` is
+an alias of `SYSTEM_SETTINGS`. Members are looked up from folder
+names like `Sectionmap[folder.upper()]` during rule collection.
 
 
 ### Macsecurityrule
@@ -52,25 +54,28 @@ directly.
 - **`title`** — Human-readable title shown in generated guidance.
 - **`rule_id`** — Unique identifier for the rule (matches the YAML file stem).
 - **`discussion`** — Long-form discussion or rationale for the rule.
-- **`references`** — NIST / DISA / CIS / BSI / custom reference identifiers grouped by namespace.
+- **`references`** — NIST / DISA / CIS / BSI / BZK / HHS / custom reference identifiers grouped by namespace.
 - **`odv`** — Organizational Defined Values keyed by benchmark name, plus optional `hint` / `custom` entries.
 - **`tags`** — Tag list categorising the rule (e.g. `"inherent"`, `"permanent"`, `"n_a"`, `"supplemental"`).
 - **`result_value`** — Expected result for compliance, when applicable.
-- **`result_value_is_base64`** — When `True`, `result_value` holds a raw string that must be base64-encoded after ODV substitution.
-- **`mobileconfig_info`** — Configuration profile payloads when the rule is enforced via a profile; `None` otherwise.
+- **`result_value_is_base64`** — `True` when the check result is given under a `base64` key. `_fill_in_odv` then replaces `result_value` with the base64-encoded ODV value.
+- **`result_exit_code`** — Expected exit code of the check command, when the rule is evaluated by exit code rather than output.
+- **`mobileconfig_info`** — Configuration profile payloads when the rule defines `mobileconfig_info`; `None` otherwise.
 - **`ddm_info`** — Declarative Device Management payload, when applicable.
 - **`customized`** — Field names that have been overridden by customization files.
-- **`mechanism`** — Enforcement mechanism — one of `"Manual"`, `"Script"`, `"Configuration Profile"`, `"Declarative Device Management"`, `"Inherent"`, `"Permanent"`, `"N/A"`.
+- **`mechanism`** — Enforcement mechanism. `load_rules` assigns one of `"Manual"`, `"Script"`, `"Configuration Profile"`, or `"Declarative Device Management"`.
 - **`section`** — Section name the rule belongs to (e.g. `"Operating System"`, `"Inherent"`).
 - **`uuid`** — Per-instance UUID4 string. Generated automatically.
 - **`platforms`** — Platform-specific data from the YAML, keyed by OS family then version.
-- **`os_name`** — OS marketing name resolved from version data (e.g. `"Sequoia"`).
+- **`os_name`** — OS marketing name resolved from version data (e.g. `"sequoia"`).
 - **`os_type`** — OS family (e.g. `"macOS"`).
 - **`os_version`** — Target OS version as a float (e.g. `15.0`). Defaults to `0.0`.
 - **`check`** — Shell command that evaluates rule state.
-- **`fix`** — Shell command that brings the system into compliance, or instructional text for non-script mechanisms.
+- **`fix`** — Shell command that brings the system into compliance. `load_rules` sets it only when the resolved enforcement info has both a check and a fix command and the rule is not tagged `n_a`; otherwise it is `None`.
+- **`enforcement_info`** — Check, fix, and default-state details resolved for the target OS version. A rule loaded by `load_rules` without any holds an instance whose fields are all `None`.
 - **`severity`** — Severity for the matching benchmark, when specified.
 - **`default_state`** — Shell command that restores the default configuration, when defined.
+- **`source_file`** — Path of the file the rule was loaded from. Excluded from serialization.
 
 
 #### Class Methods
@@ -82,6 +87,23 @@ validate_odv_hint(v: dict[str, Any] | None) -> dict[str, Any] | None
 ```
 
 *Decorators:* `@field_validator('odv', mode='after')`
+
+Validate the `hint` entry of a rule's ODV block.
+
+When `odv` holds a `hint` dict, it is checked against the
+`OdvHint` model. The value is returned unchanged.
+
+**Args**
+
+- **`v`** — The `odv` field value.
+
+**Returns**
+
+- The `odv` value, unchanged.
+
+**Raises**
+
+- **`ValidationError`** — If `hint` does not match `OdvHint`.
 
 ##### load_rules
 
@@ -100,24 +122,30 @@ load_rules(
 Load `Macsecurityrule` objects for a list of rule IDs.
 
 Resolves each rule ID against `config["rules_dir"]` (and the
-custom rules directory when not tailoring), parses the YAML, and
-applies any matching customizations (references / tags / platforms
-merge; other keys overwrite). Rules whose YAML lacks the requested
-`os_type` / `os_version` are skipped with a debug log.
+custom rules directory), parses the YAML, and, when not tailoring,
+applies any matching customizations (`references` are replaced
+per namespace, `tags` are appended, `platforms` are merged
+recursively; other keys overwrite). Rules whose YAML lacks the
+requested `os_type` / `os_version` are skipped with a debug
+log.
 
 **Args**
 
 - **`rule_ids`** — Rule IDs to load.
 - **`os_type`** — Operating system family (e.g. `"macOS"`).
 - **`os_version`** — Operating system version (e.g. `15.0`).
-- **`parent_values`** — Benchmark name used as the ODV lookup key in `_fill_in_odv`.
-- **`section`** — Section label assigned to the loaded rules (used for logging and falls through into the rule when no special-section override applies).
+- **`parent_values`** — Benchmark name used as the ODV lookup key in `_fill_in_odv` and to select the rule's `severity`.
+- **`section`** — Section label assigned to the loaded rules and used in log messages. Entries in a rule's `tags` list (such as `inherent`) do not override it.
 - **`tailoring`** — If true, suppresses loading of customization overrides. Defaults to `False`.
 - **`language`** — Language code passed to `open_file` for localized text. Defaults to `"en"`.
 
 **Returns**
 
-- Successfully loaded rules. Rules whose YAML file is missing or whose platform/version is not supported are skipped silently.
+- Successfully loaded rules. Rules whose YAML file is missing, whose platform/version is not supported, or that fail model validation are skipped and logged.
+
+**Raises**
+
+- **`ValueError`** — If `os_type` or `os_version` is not listed in the project version data (raised by `get_version_data`).
 
 ##### collect_platform_rules
 
@@ -132,11 +160,11 @@ collect_platform_rules(
 
 Load every rule under `config["rules_dir"]` for a specific OS type and version.
 
-Walks each subfolder of the rules directory (skipping
-`sysprefs`), maps each folder name through `Sectionmap` to the
-matching section file, and delegates per-section loading to
-`load_rules`. Rules that do not declare support for the requested
-`os_type` / `os_version` are skipped.
+Walks each subfolder of the rules directory and the custom rules
+directory (skipping `sysprefs`), maps each folder name through
+`Sectionmap` to the matching section file, and delegates
+per-section loading to `load_rules`. Rules that do not declare
+support for the requested `os_type` / `os_version` are skipped.
 
 **Args**
 
@@ -148,6 +176,10 @@ matching section file, and delegates per-section loading to
 **Returns**
 
 - All rules across all sections that match the given platform and version.
+
+**Raises**
+
+- **`ValueError`** — Propagated from `load_rules` when `os_type` or `os_version` is not listed in the project version data.
 
 ##### odv_query
 
@@ -170,7 +202,8 @@ are always included without prompting.
 
 This method writes to disk via `write_odv_custom_rule` and
 `write_excluded_custom_rule_discussion` as the user makes choices,
-and prints to stdout.
+deletes the existing per-rule custom file of every included rule
+via `remove_custom_rule`, and prints to stdout.
 
 **Args**
 
@@ -250,15 +283,17 @@ Serialize this rule to a YAML file in canonical key order.
 Top-level keys are written in the order `id`, `title`,
 `discussion`, `references`, `customized`, `platforms`,
 `tags`, `odv`, `mobileconfig`, `mobileconfig_info`,
-`ddm_info` (any keys not in this list are dropped). NIST
-references that use Python-friendly attribute names
-(`nist_800_53r5` / `nist_800_171r3`) are renamed back to their
-canonical YAML keys (`800-53r5` / `800-171r3`), and reference
-list values are sorted with `None` / `"NA"` / `"N/A"`
-entries dropped.
+`ddm_info` (any keys not in this list are dropped;
+`mobileconfig` is not a model field, so it never appears). NIST
+references keep their Python-friendly attribute names
+(`nist_800_53r5` / `nist_800_171r3`); they are not renamed
+back to `800-53r5` / `800-171r3`. Fields whose value is
+`None` are left out. `_clean_references` runs after the data
+has been dumped, so it changes `self.references` but not the
+file written by this call.
 
-If positional `fields` are supplied, only those keys are written
-(used by `write_odv_custom_rule` and
+If positional `fields` are supplied, only the last one named is
+written (used by `write_odv_custom_rule` and
 `write_excluded_custom_rule_discussion` to write minimal
 per-customization files). When no `fields` are given, empty
 sections are dropped except for the always-required keys
@@ -268,7 +303,7 @@ sections are dropped except for the always-required keys
 **Args**
 
 - **`output_path`** — Destination YAML file.
-- **`*fields`** — Optional whitelist of top-level keys to write. When supplied, all other keys are stripped. The `odv` key is additionally restricted to `hint` / `custom`.
+- **`*fields`** — Optional top-level keys to write. Only the last one takes effect; all other keys are stripped. The `odv` key is additionally restricted to `hint` / `custom`.
 
 ##### to_dict
 
@@ -283,7 +318,7 @@ non-Pydantic value (e.g. for JSON serialization).
 
 **Returns**
 
-- All declared fields, including their nested sub-models recursively dumped.
+- All declared fields except `source_file`, including their nested sub-models recursively dumped.
 
 
 ## Functions
@@ -293,6 +328,23 @@ non-Pydantic value (e.g. for JSON serialization).
 ```python
 deep_merge(a, b, preferred_key=None)
 ```
+
+Recursively merge dict `b` into dict `a`.
+
+Values from `b` overwrite those in `a`. When both hold a dict under
+the same key, the two dicts are merged recursively instead. The value
+under `preferred_key` is the exception: it always replaces the value
+in `a` outright, at any depth, even when both are dicts.
+
+**Args**
+
+- **`a`** *(dict)* — The dict to merge into. Modified in place.
+- **`b`** *(dict)* — The dict whose values take precedence.
+- **`preferred_key`** *(str, optional)* — Key whose value in `b` replaces the value in `a` rather than being merged. Defaults to None.
+
+**Returns**
+
+- **`dict`** — `a`, after merging.
 
 
 ### resolve_enforcement_info

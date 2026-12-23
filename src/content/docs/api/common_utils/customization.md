@@ -10,8 +10,9 @@ sidebar:
 
 Loader for per-rule customization YAML overrides.
 
-Customization files live alongside the default rules but only contain
-the keys the user wants to override. `collect_overrides` walks a
+Customization files live in the custom rules directory
+(`config["custom"]["rules_dir"]`) and only contain the keys the user
+wants to override. `collect_overrides` walks a
 directory tree, gathers them, and returns a flat
 `rule_id → override_dict` mapping consumed by `Macsecurityrule.load_rules`.
 
@@ -25,6 +26,7 @@ collect_overrides(override_location: Path) -> dict[str, Any]
 ```
 
 Collects all custom override yaml files from the provided overrides location.
+Files that fail to load are logged and skipped; no exception is raised.
 
 **Args**
 
@@ -33,7 +35,3 @@ Collects all custom override yaml files from the provided overrides location.
 **Returns**
 
 - dict[str, Any]: Dictionary of discovered custom overrides data.
-
-**Raises**
-
-- **`Exception`** — If there is an error processing the overrides file.

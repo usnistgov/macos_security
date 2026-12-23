@@ -39,7 +39,7 @@ mSCP log output should enable it (typically via `set_logger`).
 | [`config`](common_utils/config/) | `common_utils.config` |  |
 | [`append_text`](common_utils/file_handling/#append_text) | `common_utils.file_handling` | Append text to a file, creating the file if it does not exist. |
 | [`create_csv`](common_utils/file_handling/#create_csv) | `common_utils.file_handling` | Creates a CSV file at the specified file path with the given data. |
-| [`create_plist`](common_utils/file_handling/#create_plist) | `common_utils.file_handling` |  |
+| [`create_plist`](common_utils/file_handling/#create_plist) | `common_utils.file_handling` | Creates a plist file at the specified file path with the given data. |
 | [`create_yaml`](common_utils/file_handling/#create_yaml) | `common_utils.file_handling` | Create YAML file. |
 | [`make_dir`](common_utils/file_handling/#make_dir) | `common_utils.file_handling` | Creates a directory at the specified folder path if it does not already exist. |
 | [`open_csv`](common_utils/file_handling/#open_csv) | `common_utils.file_handling` | Return a dict mapping column header -> list of column values for any number of columns. |
