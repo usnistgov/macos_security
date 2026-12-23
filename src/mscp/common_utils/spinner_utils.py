@@ -3,7 +3,8 @@
 
 When verbose logging is active, log lines and a spinner clobber each
 other in the terminal. `conditional_inject_spinner` injects the spinner
-only when `logging_config.verbose_logging` is false; otherwise it runs
+only when `logging_config.verbose_logging` and
+`logging_config.suppress_spinner` are both false; otherwise it runs
 the wrapped function with a no-op shim so calls like `sp.ok()` and
 `sp.text =` are silently swallowed.
 """

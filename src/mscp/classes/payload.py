@@ -222,13 +222,17 @@ class Payload(BaseModel):
 
     def _open_or_create_plist(self, preferences_file: Path) -> dict[str, Any]:
         """
-        Open an existing plist file or create a new one if it doesn't exist.
+        Open a plist file, or return an empty dict if it doesn't exist.
+
+        No file is created. An error while opening an existing file is
+        logged as a warning and an empty dict is returned.
 
         Args:
             preferences_file (Path): The path to the plist file.
 
         Returns:
-            dict[str, Any]: The contents of the plist file.
+            dict[str, Any]: The contents of the plist file, or an empty
+                dict if it is missing or cannot be opened.
         """
 
         if not preferences_file.exists():

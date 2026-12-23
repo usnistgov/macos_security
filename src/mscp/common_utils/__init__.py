@@ -1,10 +1,15 @@
 # common_utils/__init__.py
 """Shared cross-cutting helpers used throughout mSCP.
 
-Re-exports the loguru logger (`logger`), file I/O helpers
-(create / open / remove for YAML, JSON, plist, CSV, text), the
-configuration model (`config`, `set_custom_dir`, `ensure_custom_dirs`,
-`search_paths`),
+Re-exports the loguru logger (`logger`) and its setup function
+(`set_logger`), file I/O helpers (`open_file`, `open_yaml`,
+`open_plist`, `open_csv`, `open_text`, `create_file`, `create_yaml`,
+`create_json`, `create_plist`, `create_csv`, `create_text`,
+`append_text`, `make_dir`, `remove_file`, `remove_dir`,
+`remove_dir_contents`), the configuration dict and its helpers
+(`config`, `CONFIG_PATH`, `set_custom_dir`, `ensure_custom_dirs`,
+`search_paths`), shared constants (`SCHEMA_PATH`, `APPLE_OS`, `NIX_OS`,
+`PLATFORM_MAP`), the customization loader (`collect_overrides`),
 input validation utilities (`sanitize_input`, `prompt_for_odv`,
 `validate_yaml_file`, `validate_rule_folder_structure`), localization
 helpers (`get_supported_languages`), version metadata accessors

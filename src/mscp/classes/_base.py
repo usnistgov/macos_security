@@ -1,8 +1,9 @@
 # mscp/classes/_base.py
 """Shared Pydantic base class with dict-style accessors.
 
-A single definition consumed by both `baseline` and `macsecurityrule` to
-avoid duplication and keep behavior consistent.
+A single definition consumed by the rule models (`macsecurityrule`,
+`mobileconfig`, `references`, `enforcement_info`, and `odv`) to avoid
+duplication and keep behavior consistent.
 """
 
 from typing import Any
@@ -19,8 +20,10 @@ class BaseModelWithAccessors(BaseModel):
     treated either as Pydantic models or as plain dict-like objects.
     Item access delegates to ``getattr`` / ``setattr``, so any attribute
     that exists on the instance (declared field or dynamic) is reachable.
-    Unknown keys raise ``KeyError`` rather than silently creating new
-    attributes.
+    Reading an unknown key raises ``KeyError``. Writing a key that is not
+    a declared field is left to Pydantic, which raises ``ValueError``
+    unless the model allows extra fields (``extra="allow"``) or the key
+    starts with an underscore; in those cases the value is stored.
     """
 
     def get(self, attr: str, default: Any = None) -> Any:
@@ -44,7 +47,14 @@ class BaseModelWithAccessors(BaseModel):
             raise KeyError(key) from None
 
     def __setitem__(self, key: str, value: Any) -> None:
-        """Dict-style write; raises ``KeyError`` if the attribute is forbidden."""
+        """Dict-style write via ``setattr``.
+
+        Raises:
+            KeyError: If ``setattr`` raises ``AttributeError`` (for
+                example a class variable or a read-only property).
+            ValueError: Raised by Pydantic when *key* is not a declared
+                field and the model does not allow extra fields.
+        """
         try:
             setattr(self, key, value)
         except AttributeError:
