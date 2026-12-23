@@ -248,6 +248,7 @@
 <div class="sect1" id="sect_{{ loop.index }}"><h2>{{ ns2.n }}. {{ profile.section | e }}</h2><div class="sectionbody">
 {{ profile.description | asciidoc_to_html }}
 {% for rule in profile.rules %}
+{% set rule_num = loop.index %}
 {% include "html/rule.html.jinja" %}
 {% endfor %}
 </div></div>
