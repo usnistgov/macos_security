@@ -23,10 +23,13 @@ class NistReferences(BaseModelWithAccessors):
         cce: CCE (Common Configuration Enumeration) identifiers,
             e.g. ``["CCE-94195-5"]``.
         nist_800_53r5: NIST SP 800-53 Rev. 5 control identifiers. Stored
-            under the Python-friendly attribute name; serialized to YAML
-            as ``800-53r5``.
+            under the Python-friendly attribute name; rule YAML files use
+            the key ``800-53r5``, which ``Macsecurityrule.load_rules``
+            renames on load. No alias is defined, so the field is
+            serialized as ``nist_800_53r5``.
         nist_800_171r3: NIST SP 800-171 Rev. 3 control identifiers.
-            Serialized to YAML as ``800-171r3``.
+            Rule YAML files use the key ``800-171r3``, renamed on load in
+            the same way; serialized as ``nist_800_171r3``.
     """
 
     cce: list[str] | None = None
@@ -219,12 +222,14 @@ class References(BaseModelWithAccessors):
         Two lookup styles are supported:
 
         - **Namespaced**: ``"nist.cce"`` reads the named field from a
-          specific submodel.
+          specific submodel and returns the value as stored (``None``
+          when the field is unset).
         - **Unqualified**: ``"cce"`` scans submodels in ``search_order``
           and returns the first match (values are coerced to
-          ``list[str]``).
+          ``list[str]``; an unset field gives ``[]``).
 
-        Three legacy keys are translated automatically:
+        Three legacy keys are translated when ``key`` is exactly one of
+        them (case-sensitive, with no namespace prefix):
         ``"800-53r5"`` → ``"nist_800_53r5"``,
         ``"800-171r3"`` → ``"nist_800_171r3"``,
         ``"cis"`` → ``"benchmark"``.
@@ -234,10 +239,14 @@ class References(BaseModelWithAccessors):
                 with ``"."``.
             default: If supplied, returned when the key is missing instead
                 of raising. Pass any value (including ``None``) to opt in.
+                A field that exists on a present submodel but is unset is
+                not missing, so ``default`` is not returned for it.
             case_insensitive: If true (the default), field names are
                 compared in lowercase.
             search_order: Submodel attribute names to scan in order for
-                unqualified keys.
+                unqualified keys. The default scans ``nist``, ``disa``,
+                ``cis``, ``bsi``, and ``bzk`` only; ``hhs`` and
+                ``custom_refs`` are scanned only when listed here.
 
         Returns:
             The matched reference value. For unqualified lookups the value

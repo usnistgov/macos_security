@@ -33,7 +33,7 @@ def create_value_element(value: Any) -> etree._Element:
     Maps Python types to their plist XML equivalents:
     ``bool`` → ``<true>``/``<false>``, ``int`` → ``<integer>``,
     ``float`` → ``<real>``, ``str`` → ``<string>``,
-    ``list`` → ``<array>`` of ``<string>`` children,
+    ``list`` → ``<array>`` with each item converted recursively,
     ``dict`` → ``<dict>`` rendered recursively.
 
     Args:

@@ -1,11 +1,16 @@
 # classes/__init__.py
 """Domain models for mSCP.
 
-Re-exports the public model classes used throughout mSCP:
+Re-exports the public model classes and helpers used throughout mSCP:
 
-- `Baseline`, `Profile`, `Author` — baseline document and its sections.
+- `Baseline`, `Profile`, `Author` — baseline document, its sections, and
+  its authors.
+- `LegacyBaseline`, `LegacyProfile` — parser and migrator for pre-2.0
+  baseline files and its profile sections.
 - `Macsecurityrule`, `Sectionmap` — security rule model and its section
   enumeration.
+- `resolve_enforcement_info` — function that resolves a rule's
+  enforcement info for one OS version.
 - `Payload` — configuration profile payload model.
 - `RuleLibrary` — ordered, indexed collection of `Macsecurityrule` objects.
 """

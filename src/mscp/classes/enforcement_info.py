@@ -1,3 +1,11 @@
+"""Enforcement models for a rule's check, fix, and default state.
+
+Defines `EnforcementInfo` and the models it is built from: `ShellCheck`
+and its expected `ResultDef`, `ShellFix`, and `DefaultStateShell`. Together
+they describe the shell commands used to audit a setting, remediate it,
+and restore it to its default.
+"""
+
 from typing import Optional, Union, Literal
 from pydantic import Field, ConfigDict, model_validator
 
@@ -9,14 +17,15 @@ ODV = Literal["$ODV"]
 class ResultDef(BaseModelWithAccessors):
     """Expected result definition for a shell-based compliance check.
 
-    Holds the anticipated output value of a check command in exactly one
-    of its three typed fields.  Only one field should be populated at a
+    Holds the anticipated output value or exit code of a check command in
+    one of its typed fields.  Only one field should be populated at a
     time; the others remain ``None``.
 
     Attributes:
         string: Expected string output of the check command.
         integer: Expected integer output, or ``"$ODV"`` for an ODV placeholder.
         boolean: Expected boolean output of the check command.
+        exit_code: Expected exit code of the check command.
     """
 
     model_config = ConfigDict(extra="ignore")
@@ -49,6 +58,15 @@ class ShellCheck(BaseModelWithAccessors):
 
     @model_validator(mode="after")
     def validate_shell_or_additional_info(self) -> "ShellCheck":
+        """Require a check command or a note, and a result for any command.
+
+        Returns:
+            ShellCheck: The validated model.
+
+        Raises:
+            ValueError: If both ``shell`` and ``additional_info`` are empty,
+                or if ``shell`` is set without a ``result``.
+        """
         if not self.shell and not self.additional_info:
             raise ValueError("either 'shell' or 'additional_info' must be provided")
         if self.shell and self.result is None:
@@ -77,6 +95,14 @@ class ShellFix(BaseModelWithAccessors):
 
     @model_validator(mode="after")
     def validate_shell_or_additional_info(self) -> "ShellFix":
+        """Require a fix command or a note.
+
+        Returns:
+            ShellFix: The validated model.
+
+        Raises:
+            ValueError: If both ``shell`` and ``additional_info`` are empty.
+        """
         if not self.shell and not self.additional_info:
             raise ValueError("either 'shell' or 'additional_info' must be provided")
         return self
@@ -103,6 +129,14 @@ class DefaultStateShell(BaseModelWithAccessors):
 
     @model_validator(mode="after")
     def validate_shell_or_note(self) -> "DefaultStateShell":
+        """Require a default-state command or a note.
+
+        Returns:
+            DefaultStateShell: The validated model.
+
+        Raises:
+            ValueError: If both ``shell`` and ``note`` are empty.
+        """
         if not self.shell and not self.note:
             raise ValueError("either 'shell' or 'note' must be provided")
         return self
