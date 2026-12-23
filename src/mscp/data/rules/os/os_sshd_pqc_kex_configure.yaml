@@ -1,5 +1,5 @@
-id: os_sshd_pqc_configure
-title: Configure SSHD for Post Quantum Cryptographic Connections.
+id: os_sshd_pqc_kex_configure
+title: Configure SSHD for Post Quantum Cryptographic Key Exchange.
 discussion: |
   If SSHD is enabled then it _MUST_ be configured for a hybrid Post Quantum Cryptographic (PQC) key exchange.
 
@@ -33,7 +33,7 @@ platforms:
     enforcement_info:
       check:
         shell: |-
-          /usr/sbin/sshd -G | /usr/bin/awk 'tolower($0) ~ /kexalgorithms/{print $2}' | /usr/bin/grep -i -c 'mlkem768x25519-sha256'
+          /usr/sbin/sshd -G | /usr/bin/awk 'tolower($1)=="kexalgorithms"{print $2}' | /usr/bin/grep -i -c -E '^mlkem768x25519-sha256,sntrup761x25519-sha512(,|$)'
         result:
           integer: 1
       fix:
@@ -45,12 +45,12 @@ platforms:
             include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/sshd_config | /usr/bin/tr -d '*')
           fi
 
-          sshd_config_kex="$(/usr/sbin/sshd -G | /usr/bin/awk '/kexalgorithms/{print $2}')"
-          if [[ "$sshd_config_kex" != *"mlkem768x25519-sha256"* ]]; then
+          sshd_config_kex="$(/usr/sbin/sshd -G | /usr/bin/awk 'tolower($1)=="kexalgorithms"{print $2}')"
+          if [[ "$sshd_config_kex" != "mlkem768x25519-sha256"* ]]; then
             if /usr/bin/grep -qi '^[[:space:]]*KexAlgorithms[[:space:]]' "${include_dir}01-mscp-sshd.conf"; then
-              /usr/bin/sed -i '' '/^[[:space:]]*KexAlgorithms[[:space:]]/I s/$/,mlkem768x25519-sha256/' "${include_dir}01-mscp-sshd.conf"
+              /usr/bin/sed -i '' -E '/^[[:space:]]*KexAlgorithms[[:space:]]/I s/^([[:space:]]*KexAlgorithms[[:space:]]+)/\1mlkem768x25519-sha256,sntrup761x25519-sha512,/' "${include_dir}01-mscp-sshd.conf"
             else
-              echo "kexalgorithms $sshd_config_kex,mlkem768x25519-sha256" >> "${include_dir}01-mscp-sshd.conf"
+              echo "kexalgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,${sshd_config_kex}" >> "${include_dir}01-mscp-sshd.conf"
             fi
           fi
 

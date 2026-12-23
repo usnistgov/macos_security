@@ -1,0 +1,100 @@
+id: os_ssh_pqc_hostkey_configure
+title: Configure SSH for Post Quantum Cryptographic HostKeyAlgorithms.
+discussion: |
+  If SSH is used then it _MUST_ be configured for a hybrid Post Quantum Cryptographic (PQC) HostKeyAlgorithms.
+
+  NOTE: On macOS 15.2 and higher the SSH configuration can be reset to the macOS default by running /usr/libexec/reset-ssh-configuration.
+
+  IMPORTANT: The SSH configuration requires openSSH 10.6p1 or higher to support the hybrid Post Quantum Cryptographic (PQC) HostKeyAlgorithms which is included in macOS Golden Gate 27.3
+references:
+  nist:
+    cce:
+      macos_27:
+        - CCE-97280-2
+    800-53r5:
+      - SC-13
+      - SC-8
+      - SC-8(1)
+      - SC-12
+    800-171r3:
+      - 03.13.08
+      - 03.13.10
+      - 03.13.11
+  disa:
+    cmmc:
+      - SC.L2-3.13.10
+      - SC.L2-3.13.11
+      - SC.L2-3.13.1
+  cis:
+    controls_v8:
+      - 3.10
+      - 4.1
+platforms:
+  macOS:
+    '27.0': {}
+    enforcement_info:
+      check:
+        shell: |-
+          ret="pass"
+            for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
+              sshCheck=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -G . | /usr/bin/awk 'tolower($1)=="hostkeyalgorithms"{print $2}' | /usr/bin/grep -i -c -E '^ssh-mldsa44-ed25519(,|$)')
+              if [[ "$sshCheck" == "0" ]]; then
+                ret="fail"
+                break
+              fi
+          done
+          echo $ret
+        result:
+          string: pass
+      fix:
+        shell: |-
+          if /usr/bin/ssh -Q key | /usr/bin/grep -qx 'ssh-mldsa44-ed25519'; then
+            config=$(/usr/bin/ssh -tt -G . 2>/dev/null)
+            hostkey=$(echo "$config" | /usr/bin/awk 'tolower($1) ~ /hostkeyalgorithms/{print $2}')
+            hostkey=${hostkey#ssh-mldsa44-ed25519,}
+            global_ssh_config="HostKeyAlgorithms ssh-mldsa44-ed25519,${hostkey}"
+
+            include_dir=$(/usr/bin/awk '/^Include/ {print $2}' /etc/ssh/ssh_config | /usr/bin/tr -d '*')
+
+            for u in $(/usr/bin/dscl . list /users shell | /usr/bin/egrep -v '(^_)|(root)|(/usr/bin/false)' | /usr/bin/awk '{print $1}'); do
+              ssh_setting=$(echo $global_ssh_config | /usr/bin/cut -d " " -f1)
+              /usr/bin/grep -qEi "^[[:space:]]*$ssh_setting" "${include_dir}01-mscp-ssh.conf" 2>/dev/null && /usr/bin/sed -i "" "s/^[[:space:]]*$ssh_setting.*/${global_ssh_config}/" "${include_dir}01-mscp-ssh.conf" || echo "$global_ssh_config" >> "${include_dir}01-mscp-ssh.conf"
+                userconfig=$(/usr/bin/sudo -u $u /usr/bin/ssh -tt -Gv . 2>&1)
+                hostkey=$(echo "$userconfig" | /usr/bin/awk 'tolower($1) ~ /hostkeyalgorithms/{print $2}')
+                hostkey=${hostkey#ssh-mldsa44-ed25519,}
+                ssh_config=("HostKeyAlgorithms ssh-mldsa44-ed25519,${hostkey}")
+                configfiles=$(echo "$userconfig" | /usr/bin/awk '/Reading configuration data/ {print $NF}'| /usr/bin/tr -d '\r')
+                configarray=( ${(f)configfiles} )
+                if ! echo $userconfig | /usr/bin/grep -q -i "$ssh_config" 2>/dev/null; then
+                  for c in $configarray; do
+                    if [[ "$c" == "/etc/ssh/crypto.conf" ]]; then
+                      continue
+                    fi
+
+                    if [[ "$c" =~ ".ssh/config" ]]; then
+                      if /usr/bin/grep -qEi "^[[:space:]]*$ssh_setting" "$c" 2> /dev/null; then
+                        home=$(/usr/bin/dscl . read /Users/$u NFSHomeDirectory | /usr/bin/awk '{print $2}')
+                        old_file=$(cat "$home/.ssh/config")
+
+                        printf '%s\n' "$ssh_config" > "$home/.ssh/config"
+                        printf '%s\n' "$old_file" >> "$home/.ssh/config"
+                        break
+                      fi
+                    fi
+                    /usr/bin/sudo -u $u /usr/bin/grep -qEi "^[[:space:]]*$ssh_setting" "$c" && /usr/bin/sed -i "" "s/^[[:space:]]*$ssh_setting.*/${ssh_config}/I" "$c"
+                  done
+                fi
+            done
+          else
+            echo "openSSH does not support mldsa44-ed25519, you must upgrade to OpenSSH 10.6p1 or later (which is included in macOS Golden Gate 27.3 or later) to support the hybrid Post Quantum Cryptographic (PQC) HostKeyAlgorithms."
+          fi
+tags:
+  - 800-53r5_moderate
+  - 800-53r5_high
+  - 800-53r5_low
+  - 800-171
+  - cnssi-1253_low
+  - cnssi-1253_high
+  - cnssi-1253_moderate
+  - cmmc_lvl2
+  - cmmc_lvl3
