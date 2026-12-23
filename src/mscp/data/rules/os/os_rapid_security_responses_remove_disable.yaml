@@ -19,6 +19,9 @@ references:
       - SI-3
   bsi:
     indigo:
+      ios_27:
+        - ANNEX K (Section 2 - Declarative Device Management)
+        - ANNEX D (Section 6.3.1.3 - Background Security Improvements)
       ios_26:
         - ANNEX D (Section 6.3.1.3 - Rapid security response)
       ios_18:
@@ -39,6 +42,8 @@ platforms:
   iOS:
     '27.0':
       supervised: true
+      benchmarks:
+        - name: indigo_high
     '26.0':
       supervised: true
       benchmarks:
@@ -66,3 +71,8 @@ mobileconfig_info:
   - PayloadType: com.apple.applicationaccess
     PayloadContent:
       - allowRapidSecurityResponseRemoval: false
+ddm_info:
+  declarationtype: com.apple.configuration.softwareupdate.settings
+  ddm_key: RapidSecurityResponse
+  ddm_value:
+    EnableRollback: false
