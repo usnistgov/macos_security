@@ -31,25 +31,37 @@ references:
 platforms:
   'macOS':
     '27.0': {}
-    '26.0': {}
+    '26.0':
+      enforcement_info:
+        check:
+          shell: |-
+            configprofile=$(/usr/bin/osascript -l JavaScript << EOS
+            $.NSUserDefaults.alloc.initWithSuiteName('com.apple.SoftwareUpdate')\
+            .objectForKey('AllowPreReleaseInstallation').js
+            EOS
+            )
+            ddm=$(/usr/bin/plutil -convert json /var/db/softwareupdate/SoftwareUpdateDDMStatePersistence.plist -o - | /usr/bin/jq --raw-output .'SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.programEnrollment')
+            if [[ "$configprofile" == "false" ]] || [[ "$ddm" == "0" ]]; then
+              echo "true"
+            else
+              echo "false"
+            fi
+          result:
+            string: 'true'
+          fix:
+            additional_info: This is implemented by Declarative Device Management (DDM) or by configuration profile.
+      mobileconfig_info:
+        - PayloadType: com.apple.SoftwareUpdate
+          PayloadContent:
+            - AllowPreReleaseInstallation: false
     enforcement_info:
       check:
         shell: |-
-          configprofile=$(/usr/bin/osascript -l JavaScript << EOS
-          $.NSUserDefaults.alloc.initWithSuiteName('com.apple.SoftwareUpdate')\
-          .objectForKey('AllowPreReleaseInstallation').js
-          EOS
-          )
-          ddm=$(/usr/bin/plutil -convert json /var/db/softwareupdate/SoftwareUpdateDDMStatePersistence.plist -o - | /usr/bin/jq --raw-output .'SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.programEnrollment')
-          if [[ "$configprofile" == "false" ]] || [[ "$ddm" == "0" ]]; then
-            echo "true"
-          else
-            echo "false"
-          fi
+          /usr/bin/plutil -convert json /var/db/softwareupdate/SoftwareUpdateDDMStatePersistence.plist -o - | /usr/bin/jq --raw-output .'SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.programEnrollment'
         result:
-          string: 'true'
+          integer: 0
         fix:
-          additional_info: This is implemented by Declarative Device Management (DDM) or by configuration profile.
+          additional_info: This is implemented by Declarative Device Management (DDM)
   iOS:
     '27.0':
       supervised: true
@@ -73,10 +85,6 @@ tags:
   - cnssi-1253_moderate
   - cnssi-1253_low
   - cnssi-1253_high
-mobileconfig_info:
-  - PayloadType: com.apple.softwareupdate
-    PayloadContent:
-      - AllowPreReleaseInstallation: false
 ddm_info:
   declarationtype: com.apple.configuration.softwareupdate.settings
   ddm_key: Beta

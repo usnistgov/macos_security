@@ -49,7 +49,7 @@ platforms:
     enforcement_info:
       check:
         shell: |-
-          /usr/bin/osascript -l JavaScript << EOS
+          configprofile=$(/usr/bin/osascript -l JavaScript << EOS
           function run() {
             let timeout = ObjC.unwrap($.NSUserDefaults.alloc.initWithSuiteName('com.apple.applicationaccess')\
           .objectForKey('enforcedSoftwareUpdateDelay')) || 0
@@ -60,6 +60,17 @@ platforms:
             }
           }
           EOS
+          )
+
+          ddmJSON=$(/usr/bin/plutil -convert json /var/db/softwareupdate/SoftwareUpdateDDMStatePersistence.plist -o - )
+          minorDDM=$(echo $ddmJSON | /usr/bin/jq .SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.minorOSDeferralPeriod)
+          systemDDM=$(echo $ddmJSON | /usr/bin/jq .SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.systemUpdatesDeferralPeriod)
+
+          if [[ ($minorDDM -gt $ODV || $systemDDM -gt $ODV) || $configprofile != "true" ]]; then
+            echo "false"
+          else
+            echo "true"
+          fi
         result:
           string: 'true'
 odv:
@@ -71,3 +82,13 @@ odv:
   recommended: 30
   cis_lvl1: 30
   cis_lvl2: 30
+mobileconfig_info:
+  - PayloadType: com.apple.applicationaccess
+    PayloadContent:
+      - enforcedSoftwareUpdateDelay: $ODV
+ddm_info:
+  declarationtype: com.apple.configuration.softwareupdate.settings
+  ddm_key: Deferrals
+  ddm_value:
+    MinorPeriodInDays: $ODV
+    SystemPeriodInDays: $ODV

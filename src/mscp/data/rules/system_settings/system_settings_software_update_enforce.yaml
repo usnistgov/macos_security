@@ -5,8 +5,6 @@ discussion: |
 references:
   nist:
     cce:
-      macos_27:
-        - CCE-97264-6
       macos_26:
         - CCE-96738-0
       macos_15:
@@ -31,7 +29,6 @@ references:
       - 7.4
 platforms:
   macOS:
-    '27.0': {}
     '26.0': {}
     '15.0':
       benchmarks:

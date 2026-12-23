@@ -61,6 +61,10 @@ platforms:
             string: 'true'
           fix:
             additional_info: This is implemented by Declarative Device Management (DDM) or by configuration profile.
+      mobileconfig_info:
+        - PayloadType: com.apple.SoftwareUpdate
+          PayloadContent:
+            - AutomaticDownload: true
       benchmarks:
         - name: cis_lvl1
         - name: cis_lvl2
@@ -81,6 +85,10 @@ platforms:
         - name: cis_lvl2
         - name: nlmapgov_plus
         - name: nlmapgov_base
+      mobileconfig_info:
+        - PayloadType: com.apple.SoftwareUpdate
+          PayloadContent:
+            - AutomaticDownload: true
     enforcement_info:
       check:
         shell: /usr/bin/plutil -convert json /var/db/softwareupdate/SoftwareUpdateDDMStatePersistence.plist -o - | /usr/bin/jq --raw-output .'SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.automaticallyDownload'
@@ -99,10 +107,6 @@ platforms:
         - name: nlmapgov_plus
 tags:
   - cisv8
-mobileconfig_info:
-  - PayloadType: com.apple.SoftwareUpdate
-    PayloadContent:
-      - AutomaticDownload: true
 ddm_info:
   declarationtype: com.apple.configuration.softwareupdate.settings
   ddm_key: AutomaticActions
