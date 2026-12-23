@@ -50,6 +50,8 @@ references:
       - CM.L2-3.4.7
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.6.1 - Mail)
       ios_26:
         - ANNEX D (Section 5.6.1 - Mail)
       ios_18:
@@ -83,6 +85,10 @@ platforms:
         - name: cis_lvl2_byod
         - name: cis_lvl2_enterprise
         - name: ios_stig
+          severity: medium
+        - name: indigo_base
+          severity: medium
+        - name: indigo_high
           severity: medium
     '26.0':
       supervised: false

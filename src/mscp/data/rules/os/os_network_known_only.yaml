@@ -17,6 +17,8 @@ references:
         - CCE-97455-0
   bsi:
     indigo:
+      ios_27:
+        - ANNEX D (Section 5.8 - Interfaces)
       ios_26:
         - ANNEX D (Section 5.7 - Interfaces)
       ios_18:
@@ -27,6 +29,8 @@ platforms:
   iOS:
     '27.0':
       supervised: true
+      benchmarks:
+        - name: indigo_high
     '26.0':
       supervised: true
       benchmarks:
