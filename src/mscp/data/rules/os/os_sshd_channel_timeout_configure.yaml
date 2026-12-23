@@ -103,4 +103,4 @@ ddm_info:
   service: com.apple.sshd
   config_file: sshd_config
   configuration_key: ChannelTimeout
-  configuration_value: $ODV
+  configuration_value: '*=$ODV'

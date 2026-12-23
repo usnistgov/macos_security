@@ -29,6 +29,8 @@ references:
       - 'FMT_MOF_EXT.1.2 #47'
   bsi:
     indigo:
+      ios_27:
+        - ANNEX K
       ios_26:
         - ANNEX K
       ios_18:
@@ -42,6 +44,7 @@ platforms:
       benchmarks:
         - name: ios_stig
           severity: low
+        - name: indigo_high
     '26.0':
       supervised: false
       benchmarks:
