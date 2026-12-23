@@ -163,7 +163,9 @@ profile:
       - os_sleep_and_display_sleep_apple_silicon_enable
       - os_software_update_deferral
       - os_ssh_fips_compliant
-      - os_ssh_pqc_configure
+      - os_ssh_pqc_hostkey_configure
+      - os_ssh_pqc_kex_configure
+      - os_ssh_pqc_pubkeyaccepted_configure
       - os_ssh_server_alive_count_max_configure
       - os_ssh_server_alive_interval_configure
       - os_sshd_channel_timeout_configure
@@ -173,7 +175,9 @@ profile:
       - os_sshd_login_grace_time_configure
       - os_sshd_per_source_penalties_configure
       - os_sshd_permit_root_login_configure
-      - os_sshd_pqc_configure
+      - os_sshd_pqc_hostkey_configure
+      - os_sshd_pqc_kex_configure
+      - os_sshd_pqc_pubkeyaccepted_configure
       - os_sshd_unused_connection_timeout_configure
       - os_sudo_log_enforce
       - os_sudo_timeout_configure
@@ -261,7 +265,6 @@ profile:
       - system_settings_smbd_disable
       - system_settings_software_update_app_update_enforce
       - system_settings_software_update_download_enforce
-      - system_settings_software_update_enforce
       - system_settings_softwareupdate_current
       - system_settings_ssh_disable
       - system_settings_ssh_enable

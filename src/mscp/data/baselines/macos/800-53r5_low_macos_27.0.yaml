@@ -117,10 +117,14 @@ profile:
       - os_skip_apple_intelligence_enable
       - os_skip_unlock_with_watch_enable
       - os_ssh_fips_compliant
-      - os_ssh_pqc_configure
+      - os_ssh_pqc_hostkey_configure
+      - os_ssh_pqc_kex_configure
+      - os_ssh_pqc_pubkeyaccepted_configure
       - os_sshd_fips_compliant
       - os_sshd_per_source_penalties_configure
-      - os_sshd_pqc_configure
+      - os_sshd_pqc_hostkey_configure
+      - os_sshd_pqc_kex_configure
+      - os_sshd_pqc_pubkeyaccepted_configure
       - os_sudo_timeout_configure
       - os_sudoers_timestamp_type_configure
       - os_tftpd_disable

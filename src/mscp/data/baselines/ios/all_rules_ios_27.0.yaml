@@ -42,6 +42,7 @@ profile:
       - os_allow_documents_unmanaged_sources_managed_destinations_disable
       - os_allow_enterprise_trust_disabled
       - os_allow_prerelease_disable
+      - os_apple_intelligence_report_disable
       - os_apple_watch_pairing_disable
       - os_apple_watch_wrist_detection_enable
       - os_application_allow_list
@@ -55,6 +56,7 @@ profile:
       - os_call_recording_disable
       - os_camera_disable
       - os_chat_disable
+      - os_ddm_status_subscriptions_enable
       - os_default_browser_modification_disable
       - os_default_calling_modification_disable
       - os_default_messaging_modification_disable
@@ -97,6 +99,7 @@ profile:
       - os_iphone_mirroring_disable
       - os_iphone_widgets_on_mac_disable
       - os_limit_ad_tracking_enable
+      - os_live_recognition_disable
       - os_live_text_disable
       - os_mail_block_remote_content
       - os_mail_maildrop_disable
@@ -106,6 +109,7 @@ profile:
       - os_marketplace_prevent
       - os_modify_cellular_data_app_settings_disable
       - os_movie_content_allowed
+      - os_natural_language_editing_disable
       - os_network_known_only
       - os_new_device_proximity_disable
       - os_notes_transcription_disable
@@ -119,6 +123,7 @@ profile:
       - os_personalized_advertising_disable
       - os_personalized_handwriting_disable
       - os_predictive_keyboard_disable
+      - os_rapid_security_responses_install_enable
       - os_rapid_security_responses_remove_disable
       - os_rcs_messaging_disable
       - os_require_managed_pasteboard_enforce
@@ -151,6 +156,7 @@ profile:
       - os_update_OTAPKI_allow
       - os_update_auto_RSR_allow
       - os_update_enforced_software_update_delay
+      - os_update_recommended_cadence_enforce
       - os_user_ui_app_installation_prohibit
       - os_video_conferencing_remote_control_disable
       - os_visual_intelligence_summary
@@ -185,5 +191,6 @@ profile:
       - os_secure_name_resolution
   - section: Supplemental
     rules:
+      - supplemental_bsi_27
       - supplemental_cis_ios_manual_27
       - supplemental_stig_ios_27

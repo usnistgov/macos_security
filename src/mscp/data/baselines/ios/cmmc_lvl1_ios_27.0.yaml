@@ -56,12 +56,14 @@ profile:
       - os_mail_maildrop_disable
       - os_mail_smart_reply_disable
       - os_mail_summary_disable
+      - os_natural_language_editing_disable
       - os_notes_transcription_disable
       - os_notes_transcription_summary_disable
       - os_on_device_dictation_enforce
       - os_on_device_translation_enforce
       - os_personalized_advertising_disable
       - os_personalized_handwriting_disable
+      - os_rapid_security_responses_install_enable
       - os_rapid_security_responses_remove_disable
       - os_safari_reader_summary_disable
       - os_siri_server_logging_disable

@@ -83,6 +83,7 @@ profile:
       - os_marketplace_prevent
       - os_modify_cellular_data_app_settings_disable
       - os_movie_content_allowed
+      - os_natural_language_editing_disable
       - os_new_device_proximity_disable
       - os_notes_transcription_disable
       - os_notes_transcription_summary_disable
@@ -94,6 +95,7 @@ profile:
       - os_password_sharing_disable
       - os_personalized_advertising_disable
       - os_personalized_handwriting_disable
+      - os_rapid_security_responses_install_enable
       - os_rapid_security_responses_remove_disable
       - os_safari_password_autofill_disable
       - os_safari_reader_summary_disable

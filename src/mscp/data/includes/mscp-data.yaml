@@ -1,8 +1,8 @@
 ---
 mscp:
   version: '2.1'
-  build: 58
-  build_date: '2026-12-17'
+  build: 59
+  build_date: '2026-12-23'
   release_date: '2026-10-22'
   release: '27.0'
 ddm:
