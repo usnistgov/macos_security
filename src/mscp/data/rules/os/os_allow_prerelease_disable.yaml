@@ -59,7 +59,7 @@ platforms:
         shell: |-
           /usr/bin/plutil -convert json /var/db/softwareupdate/SoftwareUpdateDDMStatePersistence.plist -o - | /usr/bin/jq --raw-output .'SUCorePersistedStatePolicyFields.SUCoreDDMDeclarationGlobalSettings.programEnrollment'
         result:
-          string: '0'
+          integer: '0'
         fix:
           additional_info: This is implemented by Declarative Device Management (DDM)
   iOS:
