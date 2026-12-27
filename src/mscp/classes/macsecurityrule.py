@@ -239,7 +239,7 @@ class Macsecurityrule(BaseModelWithAccessors):
         rule_ids: list[str],
         os_type: str,
         os_version: float,
-        parent_values: str,
+        parent_values: str | None,
         section: str,
         tailoring: bool = False,
         language: str = "en",
@@ -608,7 +608,7 @@ class Macsecurityrule(BaseModelWithAccessors):
         os_type: str,
         os_version: int,
         tailoring: bool = False,
-        parent_values: str = "default",
+        parent_values: str | None = "default",
     ) -> list["Macsecurityrule"]:
         """Load every rule under ``config["rules_dir"]`` for a specific OS type and version.
 
@@ -624,7 +624,7 @@ class Macsecurityrule(BaseModelWithAccessors):
             tailoring: If true, skips customization overrides. Defaults to
                 ``False``.
             parent_values: ODV lookup key forwarded to `load_rules`.
-                Defaults to ``"default"``.
+                Defaults to ``"default"``. ``None`` leaves ``$ODV`` in place.
 
         Returns:
             All rules across all sections that match the given platform and version.
