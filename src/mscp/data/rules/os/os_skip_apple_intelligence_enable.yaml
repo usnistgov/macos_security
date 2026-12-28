@@ -20,7 +20,7 @@ references:
     cci:
       - CCI-000381
     srg:
-      - SRG-OS-000095-GPOS-000049
+      - SRG-OS-000095-GPOS-00049
     disa_stig:
       macos_27:
         - APPL-27-005170
