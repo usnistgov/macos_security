@@ -96,7 +96,11 @@ def generate_scap(sp: Yaspin, args: argparse.Namespace) -> None:
     sp.text = "Collecting rule files"
     output_file: Path = Path(config["output_dir"])
     all_rules: list[Macsecurityrule] = Macsecurityrule.collect_platform_rules(
-        args.os_name, args.os_version
+        args.os_name,
+        args.os_version,
+        # "all_rules" is not a benchmark: $ODV must stay in the text so that
+        # it can be filled in below with the value of each benchmark.
+        parent_values=None if args.baseline == "all_rules" else args.baseline,
     )
     all_tags, benchmark_map = collect_tags_and_benchmarks(all_rules)
 
