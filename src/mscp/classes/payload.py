@@ -211,7 +211,6 @@ class Payload(BaseModel):
         """
         for domain, value in payload["PayloadContent"].items():
             preferences_file = output_path.parent / f"{domain}.plist"
-            preferences_file.touch(exist_ok=True)
             settings_dict = {
                 k: v
                 for forced_setting in value["Forced"]
@@ -251,12 +250,16 @@ class Payload(BaseModel):
         """
         Save the settings dictionary to a plist file.
 
+        If the file already exists, the settings are merged into it, because
+        a standard payload or another MCX payload may have written to the
+        same domain.
+
         Args:
             preferences_file (Path): The path to the plist file.
             settings_dict (dict[str, Any]): The settings to save.
         """
         try:
-            create_file(preferences_file, settings_dict)
+            create_file(preferences_file, settings_dict, append=True)
             logger.success(f"Settings plist written to {preferences_file}")
         except Exception as e:
             logger.error(f"Error creating plist file {preferences_file}: {e}")
